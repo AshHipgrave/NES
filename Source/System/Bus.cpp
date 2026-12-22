@@ -53,6 +53,12 @@ void Bus::LoadCartridge(const std::string& InFileName)
     m_pPPU->LoadCartridge(m_pCartridge);
 
     m_pCpu->Reset();
+
+    // PPU advances 3 pixels per cycle during a CPU reset (at 7 cycles that means the PPU needs to advance 7 * 3 steps)
+    for (int i = 0; i < 7 * 3; i++)
+    {
+        m_pPPU->Tick();
+    }
 }
 
 void Bus::Tick()
