@@ -146,7 +146,7 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         }
         case 0x0006:
         {
-            if (m_bWriteLatchStatus)
+            if (m_bWriteLatchStatus == false)
             {
                 m_Registers.PPUAddress = (m_Registers.PPUAddress & 0x00FF) | ((InData & 0x3F) << 8);
             }
