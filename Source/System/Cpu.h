@@ -24,8 +24,13 @@ public:
     void Reset();
 
     /**
+     * Notifies the CPU that an NMI has been triggered
+     */
+    void RequestNMI();
+
+    /**
      * Handles a CPU interrupt either from an IRQ ('Interrupt Request'), NMI ('Non-Maskable Interrupt') or BRK ('Break' instruction).
-     * NMI and BRK and non-maskable (aka the CPU will always stop what it's doing to process them).
+     * NMI and BRK are non-maskable (aka the CPU will always handle it the very next cycle).
      * IRQ is only handled if the CPU 'InterruptDisable' flag is false.
      * 
      * Depending on which interrupt type is specified will depend on where the CPU jumps to next to handle the interrupt.
@@ -149,6 +154,8 @@ private:
     uint16_t GetAddressByAddressingMode(const EAddressingMode InAddressingMode, bool* bOutDidCrossPageBoundry = nullptr) const;
 
 private:
+    bool m_bIsNMIPending = false;
+
     uint64_t m_CycleCount = 0;
 
     CpuRegisters m_Registers;

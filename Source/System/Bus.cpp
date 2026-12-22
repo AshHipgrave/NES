@@ -79,7 +79,7 @@ bool Bus::HasCartridgeLoaded() const
 
 void Bus::NotifyVBlank()
 {
-    m_pCpu->HandleInterrupt(EInterruptType::NMI);
+    m_pCpu->RequestNMI();
 }
 
 void Bus::NotifyFrameComplete()

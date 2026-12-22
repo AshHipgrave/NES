@@ -70,6 +70,11 @@ void Cpu::Reset()
     m_CycleCount += 7;
 }
 
+void Cpu::RequestNMI()
+{
+    m_bIsNMIPending = true;
+}
+
 void Cpu::HandleInterrupt(const EInterruptType InInterruptType)
 {
     const bool bAreInterruptsDisabled = m_Registers.IsFlagSet(ECpuFlag::InterruptDisable);
@@ -112,6 +117,16 @@ void Cpu::HandleInterrupt(const EInterruptType InInterruptType)
 
 uint8_t Cpu::Tick()
 {
+    if (m_bIsNMIPending)
+    {
+        m_bIsNMIPending = false;
+
+        HandleInterrupt(EInterruptType::NMI);
+        m_CycleCount += 7;
+
+        return 7;
+    }
+
     const uint8_t opcode = m_pDataBus->ReadData(m_Registers.ProgramCounter);
     const Instruction instruction = m_InstructionTable[opcode];
 
