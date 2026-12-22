@@ -53,15 +53,18 @@ void Emulator::Run()
                 continue;
             }
 
-            if (m_pDataBus->GetIsSingleStepEnabled())
+            if (m_pDataBus->HasCartridgeLoaded())
             {
-                m_pDataBus->Tick();
-            }
-            else
-            {
-                while (m_pDataBus->ConsumeFrameComplete() == false)
+                if (m_pDataBus->GetIsSingleStepEnabled())
                 {
                     m_pDataBus->Tick();
+                }
+                else
+                {
+                    while (m_pDataBus->ConsumeFrameComplete() == false)
+                    {
+                        m_pDataBus->Tick();
+                    }
                 }
             }
 
