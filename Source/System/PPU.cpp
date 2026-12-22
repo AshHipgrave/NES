@@ -148,14 +148,13 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         {
             if (m_bWriteLatchStatus)
             {
-                m_Registers.PPUAddress = (m_Registers.PPUAddress & 0x00FF) | (InData << 8);
-                m_bWriteLatchStatus = false;
+                m_Registers.PPUAddress = (m_Registers.PPUAddress & 0x00FF) | ((InData & 0x3F) << 8);
             }
             else
             {
-                m_Registers.PPUAddress = (m_Registers.PPUAddress & 0x00FF) | InData;
-                m_bWriteLatchStatus = true;
+                m_Registers.PPUAddress = (m_Registers.PPUAddress & 0xFF00) | InData;
             }
+            m_bWriteLatchStatus = !m_bWriteLatchStatus;
             break;
         }
         case 0x0007:
