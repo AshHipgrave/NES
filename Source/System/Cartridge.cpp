@@ -58,7 +58,12 @@ Cartridge* Cartridge::LoadFromFile(const std::string& InFileName)
 
 uint8_t Cartridge::ReadProgramData(const uint16_t InAddress) const
 {
-    return m_ProgramROM[InAddress];
+    if (InAddress < 0x8000)
+    {
+        return m_ProgramROM[InAddress];
+    }
+    
+    return m_ProgramROM[(InAddress - 0x8000) % m_ProgramROM.size()];
 }
 
 uint8_t Cartridge::ReadCharacterData(const uint16_t InAddress) const
