@@ -227,33 +227,23 @@ uint16_t PPU::GetPaletteIndex(const uint16_t InAddress) const
 
 uint8_t PPU::InternalReadData(const uint16_t InAddress)
 {
-    if (InAddress >= 0x0000 && InAddress <= 0x1FFF)
-    {
-        return m_pCartridge->ReadCharacterData(InAddress);
-    }
-    else if (InAddress >= 0x2000 && InAddress <= 0x2FFF)
-    {
-        const uint16_t index = (InAddress - 0x2000) % 0x1000;
-        const uint16_t nametableIndex = index / 0x0400;
-        const uint16_t offset = index % 0x0400;
+    const uint16_t address = InAddress & 0x3FFF;
+    const uint8_t bufferedData = m_LastReadBuffer;
 
-        // PPU reads are delayed by 1 cycle because the PPU needs to fetch it from external RAM.
-        // The CPU will usually therefore request the data twice (the first time is a dummy read).
-        const uint8_t lastRead = m_LastReadBuffer;
-
-        m_LastReadBuffer = m_pNametablePointers[nametableIndex][offset];
-
-        return lastRead;
-    }
-    else if (InAddress >= 0x3F00 && InAddress <= 0x3FFF)
+    if (address <= 0x1FFF)
     {
-        return m_PaletteTable[InAddress - 0x3F00];
+        m_LastReadBuffer = m_pCartridge->ReadCharacterData(address);
+        return bufferedData;
     }
-    else
-    {
 
-        EMULATOR_LOG_FATAL("Segmentation Fault! PPU attempted to read from an invalid memory address.");
+    m_LastReadBuffer = m_pNametablePointers[(address >> 10) & 0x03][address & 0x03FF];
+
+    if (address >= 0x3F00)
+    {
+        return m_PaletteTable[GetPaletteIndex(address)];
     }
+
+    return bufferedData;
 }
 
 void PPU::InternalWriteData(const uint8_t InData, const uint16_t InAddress)
