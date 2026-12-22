@@ -51,3 +51,10 @@
 /// Unused parameter definition to prevent compiler warnings appearing as errors
 /// 
 #define UNUSED_PARAMETER(P) (P)
+
+///
+/// Are we running the nestest ROM and need matching output?
+/// 
+#if EMULATOR_DEBUG_BUILD
+    #define EMULATOR_RUN_NES_TEST_ROM 0
+#endif

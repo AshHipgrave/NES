@@ -59,14 +59,15 @@ void Cpu::Reset()
 
     m_Registers.StackPointer = 0xFD;
 
-// TEMP - Set to '1' to emulate standard NES reset behaviour. Set to '0' to run the nestest ROM in headless mode (we have no PPU so can't run it as a standard NES ROM).
-#if 1
+#if !EMULATOR_RUN_NES_TEST_ROM
     const uint8_t newLow = m_pDataBus->ReadData(0xFFFC);
     const uint8_t newHigh = m_pDataBus->ReadData(0xFFFD);
 
     m_Registers.ProgramCounter = Utils::MakeWord(newLow, newHigh);
 #else
     m_Registers.ProgramCounter = 0xC000;
+
+    EMULATOR_LOG_WARN("Running with trace level logging. Performance will be approx 3% that of a real NES");
 #endif
 
     m_CycleCount += 7;

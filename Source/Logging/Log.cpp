@@ -14,7 +14,12 @@ void Log::Init()
     m_Logger = std::make_shared<spdlog::logger>(spdlog::logger("Emulator", { consoleLogger, fileLogger }));
 
     m_Logger->set_pattern("%v");
+
+#if EMULATOR_RUN_NES_TEST_ROM
     m_Logger->set_level(spdlog::level::trace);
+#else
+    m_Logger->set_level(spdlog::level::debug);
+#endif
 }
 
 LogPtr Log::GetLogger() const
