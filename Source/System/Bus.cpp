@@ -58,7 +58,9 @@ void Bus::LoadCartridge(const std::string& InFileName)
 void Bus::Tick()
 {
     if (m_bEnableSingleStepMode == true && m_bCanSingleStep == false)
+    {
         return;
+    }
 
     const uint8_t cpuCycles = m_pCpu->Tick();
 
@@ -214,4 +216,12 @@ void Bus::SetSingleStepModeEnabled(const bool bInIsEnabled)
 void Bus::SetCanPerformSingleStep()
 {
     m_bCanSingleStep = true;
+}
+
+bool Bus::ConsumeFrameComplete()
+{
+    const bool bWasFrameComplete = m_bIsFrameComplete;
+    m_bIsFrameComplete = false;
+
+    return bWasFrameComplete;
 }
