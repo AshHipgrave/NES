@@ -218,6 +218,13 @@ uint16_t PPU::GetCurrentCycle() const
     return m_CurrentCycle;
 }
 
+uint16_t PPU::GetPaletteIndex(const uint16_t InAddress) const
+{
+    const uint16_t index = InAddress & 0x001F;
+
+    return (index & 0x0013) == 0x0010 ? (index & 0x000F) : index;
+}
+
 uint8_t PPU::InternalReadData(const uint16_t InAddress)
 {
     if (InAddress >= 0x0000 && InAddress <= 0x1FFF)
@@ -251,13 +258,16 @@ uint8_t PPU::InternalReadData(const uint16_t InAddress)
 
 void PPU::InternalWriteData(const uint8_t InData, const uint16_t InAddress)
 {
-    // TODO: Support additional write locations (currently this is only called for VRAM/Nametable writes).
+    const uint16_t address = InAddress & 0x3FFF;
 
-    const uint16_t index = (InAddress - 0x2000) % 0x1000;
-    const uint16_t nametableIndex = index / 0x0400;
-    const uint16_t offset = index % 0x0400;
-
-    m_pNametablePointers[nametableIndex][offset] = InData;
+    if (address >= 0x3F00)
+    {
+        m_PaletteTable[GetPaletteIndex(address)] = InData & 0x3F;
+    }
+    else if (address >= 0x2000)
+    {
+        m_pNametablePointers[(address >> 10) & 0x03][address & 0x03FF] = InData;
+    }
 }
 
 void PPU::ConfigureMirroring(const EMirrorMode InMirroringMode)

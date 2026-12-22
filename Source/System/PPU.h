@@ -28,6 +28,8 @@ public:
     int16_t GetCurrentScanLine() const;
     uint16_t GetCurrentCycle() const;
 
+    uint16_t GetPaletteIndex(const uint16_t InAddress) const;
+
 private:
     uint8_t InternalReadData(const uint16_t InAddress);
     void InternalWriteData(const uint8_t InData, const uint16_t InAddress);
