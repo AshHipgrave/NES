@@ -84,7 +84,7 @@ void Bus::NotifyVBlank()
 
 void Bus::NotifyFrameComplete()
 {
-    // TODO ?!
+    m_bIsFrameComplete = true;
 }
 
 void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)

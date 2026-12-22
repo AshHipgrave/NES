@@ -55,40 +55,35 @@ void PPU::Reset()
 
 void PPU::Tick()
 {
-    m_bEvenOddFlag = !m_bEvenOddFlag;
-    m_CurrentCycle++;
-
     // TODO: Fetch the pixel to draw from VRAM.
 
-    if (m_CurrentCycle >= 341)
+    if (m_ScanLine == 241 && m_CurrentCycle == 1)
     {
+        m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::VBlank, true);
+
+        if (m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VBlankNMIEnable))
+        {
+            m_pDataBus->NotifyVBlank();
+        }
+    }
+    else if (m_ScanLine == 261 && m_CurrentCycle == 1)
+    {
+        m_Registers.Status = 0;
+    }
+
+    m_CurrentCycle++;
+
+    if (m_CurrentCycle == 341)
+    {
+        m_CurrentCycle = 0;
         m_ScanLine++;
 
-        if (m_ScanLine >= 241)
+        if (m_ScanLine == 262)
         {
-            m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::VBlank, true);
+            m_ScanLine = 0;
+            m_bEvenOddFlag = !m_bEvenOddFlag;
 
-            const bool bIsNMIEnabled = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VBlankNMIEnable);
-
-            if (m_ScanLine == 241 && bIsNMIEnabled)
-            {
-                m_pDataBus->NotifyVBlank();
-            }
-            else if (m_ScanLine == 261)
-            {
-                // TODO: Shift registers
-            }
-            else if (m_ScanLine == 262) // Dummy scanline (also known as scanline -1 in some emulators).
-            {
-                // TODO: Handle scrolling
-
-                m_ScanLine = 0;
-                m_CurrentCycle = 0;
-
-                m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::VBlank, false);
-
-                m_pDataBus->NotifyFrameComplete();
-            }
+            m_pDataBus->NotifyFrameComplete();
         }
     }
 }
