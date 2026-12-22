@@ -51,6 +51,11 @@ namespace Utils
     std::string ConvertFlagToString(const ECpuFlag InFlag);
 
     /**
+     * Returns true if we should log every instructions execution or not.
+     */
+    bool IsInstructionLoggingEnabled();
+
+    /**
      * Logs the specified CPU instruction for debugging purposes. The format is matched as closely as possible to the example log supplied with the nestest ROM.
      * 
      * Example output:
@@ -61,6 +66,8 @@ namespace Utils
      * 
      * The format used is:
      *     'Program Counter' 'Instruction Memory' 'Decompiled Assembly Code' 'CPU Registers' 'PPU Scanline' 'PPU Cycle' 'Total CPU Cycles'
+     * 
+     * WARNING: This will significantly slow down the emulators execution speed.
      */
     void LogInstruction(const OpCode InOpCode, const CpuRegisters InCpuRegisters, const uint64_t InTotalCycles);
 

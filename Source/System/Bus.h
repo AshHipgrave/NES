@@ -61,8 +61,15 @@ public:
     /**
      * Reads the data stored at the specified address from the bus.
      * Different devices can be mapped to different addressess so the bus will determine which device we read this value from.
+     * 
+     *  Note: Reading PPU addressess will modify machine state.
      */
-    uint8_t ReadData(const uint16_t InAddress) const;
+    uint8_t ReadData(const uint16_t InAddress);
+
+    /**
+     * Reads the data stored at the specified address from the bus without modifying machine state.
+     */
+    uint8_t PeekData(const uint16_t InAddress) const;
 
     /**
     * [Debug] Returns true if the emulator is in single-step mode (only executes 1 opcode before waiting for the F5 key to be pressed).

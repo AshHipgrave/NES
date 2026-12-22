@@ -115,7 +115,12 @@ uint8_t Cpu::Tick()
     const uint8_t opcode = m_pDataBus->ReadData(m_Registers.ProgramCounter);
     const Instruction instruction = m_InstructionTable[opcode];
 
-    Utils::LogInstruction(instruction.Code, m_Registers, m_CycleCount);
+#if EMULATOR_DEBUG_BUILD
+    if (Utils::IsInstructionLoggingEnabled())
+    {
+        Utils::LogInstruction(instruction.Code, m_Registers, m_CycleCount);
+    }
+#endif
 
     const uint8_t cycles = (this->*instruction.PFN_OpCodeHandlerFunction)(instruction.Code);
     m_CycleCount += cycles;
