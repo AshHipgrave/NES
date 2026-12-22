@@ -51,6 +51,9 @@
     <ExternalIncludePath>$(SolutionDir)ThirdParty\spdlog-1.14.1\include;$(SolutionDir)ThirdParty\SDL2-2.30.10\include;$(ExternalIncludePath)</ExternalIncludePath>
     <LibraryPath>$(SolutionDir)ThirdParty\spdlog-1.14.1\lib\$(Configuration)\$(Platform);$(SolutionDir)ThirdParty\SDL2-2.30.10\lib\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
+  <PropertyGroup Label="Vcpkg">
+    <VcpkgEnabled>false</VcpkgEnabled>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <WarningLevel>Level4</WarningLevel>
