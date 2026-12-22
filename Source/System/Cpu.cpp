@@ -978,8 +978,6 @@ uint8_t Cpu::SEI(const OpCode& InOpCode)
 
 uint8_t Cpu::BRK(const OpCode& InOpCode)
 {
-    m_Registers.SetFlag(ECpuFlag::Break, true);
-
     m_Registers.ProgramCounter += InOpCode.Size + 1;
 
     HandleInterrupt(EInterruptType::BRK);
