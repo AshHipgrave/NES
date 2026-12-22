@@ -127,7 +127,7 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
 {
     if (InAddress >= 0x0000 && InAddress <= 0x1FFF)
     {
-        return m_pMemory->ReadByte((InAddress & 0x1FFF));
+        return m_pMemory->ReadByte((InAddress & 0x07FF));
     }
     else if (InAddress >= 0x2000 && InAddress <= 0x3FFF)
     {

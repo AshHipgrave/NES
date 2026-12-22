@@ -14,7 +14,7 @@ Memory::Memory()
 
 uint8_t Memory::ReadByte(const uint16_t InAddress) const
 {
-    if (InAddress >= 0 && InAddress <= k_MaxMemory)
+    if (InAddress >= 0 && InAddress < k_MaxMemory)
     {
         return m_MemoryBuffer[InAddress];
     }
@@ -24,7 +24,7 @@ uint8_t Memory::ReadByte(const uint16_t InAddress) const
 
 void Memory::WriteByte(const uint8_t InData, const uint16_t InAddress)
 {
-    if (InAddress >= 0 && InAddress <= k_MaxMemory)
+    if (InAddress >= 0 && InAddress < k_MaxMemory)
     {
         m_MemoryBuffer[InAddress] = InData;
     }
