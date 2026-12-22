@@ -119,7 +119,7 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     }
     else
     {
-        EMULATOR_LOG_FATAL("Segmentation fault! Attempting to write outside of bounds.");
+        EMULATOR_LOG_DEBUG("Ignored write to invalid memory location");
     }
 }
 
@@ -163,7 +163,9 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
     }
     else
     {
-        EMULATOR_LOG_FATAL("Segmentation fault! Attempting to read outside of bounds.");
+        EMULATOR_LOG_DEBUG("Ignored read from invalid memory location");
+        
+        return 0;
     }
 }
 

@@ -170,7 +170,7 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         }
         default:
         {
-            EMULATOR_LOG_FATAL("Segmentation Fault! Attempted to write to an invalid PPU memory address.");
+            EMULATOR_LOG_DEBUG("Ignored write to invalid PPU register address {}", InAddress);
         }
     }
 }
@@ -205,7 +205,9 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
         }
     }
 
-    EMULATOR_LOG_FATAL("Segmentation Fault! Attempted to read from an invalid PPU memory address.");
+    EMULATOR_LOG_DEBUG("Ignored read from invalid PPU register address {}", InAddress);
+
+    return 0;
 }
 
 int16_t PPU::GetCurrentScanLine() const
