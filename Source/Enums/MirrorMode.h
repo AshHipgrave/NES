@@ -6,27 +6,6 @@
 enum class EMirrorMode : uint8_t
 {
     /**
-     * Nametable is mirrored vertically in a 64x30 table
-     * 
-     *  --------------- ---------------
-     * |               |               |
-     * |               |               |
-     * |               |               |
-     * |       A       |       B       |
-     * |               |               |
-     * |               |               |
-     *  --------------- ---------------
-     * |               |               |
-     * |               |               |
-     * |               |               |
-     * |       A       |       B       |
-     * |               |               |
-     * |               |               |
-     *  ---------------- --------------
-     */
-    Vertical       = 0,
-
-    /**
      * Nametable is mirrored horizontally in a 32x60 table
      *
      *  --------------- ---------------
@@ -45,7 +24,28 @@ enum class EMirrorMode : uint8_t
      * |               |               |
      *  ---------------- --------------
      */
-    Horizontal     = 1,
+    Horizontal = 0,
+
+    /**
+     * Nametable is mirrored vertically in a 64x30 table
+     * 
+     *  --------------- ---------------
+     * |               |               |
+     * |               |               |
+     * |               |               |
+     * |       A       |       B       |
+     * |               |               |
+     * |               |               |
+     *  --------------- ---------------
+     * |               |               |
+     * |               |               |
+     * |               |               |
+     * |       A       |       B       |
+     * |               |               |
+     * |               |               |
+     *  ---------------- --------------
+     */
+    Vertical       = 1,
 
     /**
      * With additional RAM and/or PPU address mapping present on the cartridge four 
