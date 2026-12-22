@@ -955,12 +955,11 @@ uint8_t Cpu::BRK(const OpCode& InOpCode)
 {
     m_Registers.SetFlag(ECpuFlag::Break, true);
 
-    m_Registers.ProgramCounter += InOpCode.Size;
+    m_Registers.ProgramCounter += InOpCode.Size + 1;
 
     HandleInterrupt(EInterruptType::BRK);
 
-    // 'HandleInterrupt' will increment the cycle count, so we don't need to return anything here (otherwise we'll increment it too much).
-    return 0;
+    return InOpCode.CycleCount;
 }
 
 uint8_t Cpu::NOP(const OpCode& InOpCode)
