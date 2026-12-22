@@ -1112,14 +1112,15 @@ uint8_t Cpu::RRA(const OpCode& InOpCode)
 
     m_pDataBus->WriteData(value, address);
 
-    uint16_t result = m_Registers.Accumulator + value + (m_Registers.IsFlagSet(ECpuFlag::Carry) ? 1 : 0);
+    const uint16_t accumulator = m_Registers.Accumulator;
+    const uint16_t result = accumulator + value + (m_Registers.IsFlagSet(ECpuFlag::Carry) ? 1 : 0);
 
     m_Registers.Accumulator = result & 0xFF;
 
     m_Registers.SetFlag(ECpuFlag::Carry, result > 255);
     m_Registers.SetFlag(ECpuFlag::Zero, m_Registers.Accumulator == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(m_Registers.Accumulator, 7));
-    m_Registers.SetFlag(ECpuFlag::Overflow, ((m_Registers.Accumulator ^ value) & (m_Registers.Accumulator ^ result) & 0x80));
+    m_Registers.SetFlag(ECpuFlag::Overflow, (result ^ accumulator) & (result ^ value) & 0x80);
 
     m_Registers.ProgramCounter += InOpCode.Size;
 
