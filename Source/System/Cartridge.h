@@ -15,6 +15,8 @@ public:
     uint8_t ReadProgramData(const uint16_t InAddress) const;
     uint8_t ReadCharacterData(const uint16_t InAddress) const;
 
+    void WriteProgramData(const uint8_t InData, const uint16_t InAddress);
+
     EMirrorMode GetMirrorMode() const;
 
 private:
@@ -23,4 +25,6 @@ private:
 
     std::vector<uint8_t> m_ProgramROM;
     std::vector<uint8_t> m_CharacterROM;
+
+    std::array<uint8_t, 8192> m_ProgramRAM = {};
 };

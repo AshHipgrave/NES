@@ -115,7 +115,7 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     }
     else if (InAddress >= 0x6000 && InAddress <= 0xFFFF)
     {
-        EMULATOR_LOG_DEBUG("Attempting to write into cartridge memory. This has not been implemented yet!");
+        m_pCartridge->WriteProgramData(InData, InAddress);
     }
     else
     {

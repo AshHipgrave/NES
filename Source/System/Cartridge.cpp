@@ -71,6 +71,14 @@ uint8_t Cartridge::ReadCharacterData(const uint16_t InAddress) const
     return m_CharacterROM[InAddress];
 }
 
+void Cartridge::WriteProgramData(const uint8_t InData, const uint16_t InAddress)
+{
+    if (InAddress < 0x8000)
+    {
+        m_ProgramRAM[InAddress & 0x1FFF] = InData;
+    }
+}
+
 EMirrorMode Cartridge::GetMirrorMode() const
 {
     return m_MirrorMode;
