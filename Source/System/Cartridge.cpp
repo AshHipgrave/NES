@@ -60,7 +60,7 @@ uint8_t Cartridge::ReadProgramData(const uint16_t InAddress) const
 {
     if (InAddress < 0x8000)
     {
-        return m_ProgramROM[InAddress];
+        return m_ProgramRAM[InAddress & 0x1FFF];
     }
     
     return m_ProgramROM[(InAddress - 0x8000) % m_ProgramROM.size()];
