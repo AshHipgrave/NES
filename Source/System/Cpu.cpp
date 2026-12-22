@@ -85,7 +85,12 @@ void Cpu::HandleInterrupt(const EInterruptType InInterruptType)
 
     PushStack(highbyte);
     PushStack(lowbyte);
-    PushStack(m_Registers.GetFlags());
+
+    // BRK flag is only set in the copy of the registers pushed to the stack. Live registers remain unaffected
+    std::bitset<8> flags = m_Registers.GetFlags();
+    flags.set(std::size_t(ECpuFlag::Break), InInterruptType == EInterruptType::BRK);
+
+    PushStack(static_cast<uint8_t>(flags.to_ulong()));
 
     m_Registers.SetFlag(ECpuFlag::InterruptDisable, true);
 
@@ -985,6 +990,7 @@ uint8_t Cpu::NOP(const OpCode& InOpCode)
 uint8_t Cpu::RTI(const OpCode& InOpCode)
 {
     m_Registers.Flags = PopStack();
+    m_Registers.SetFlag(ECpuFlag::Break, false);
     m_Registers.SetFlag(ECpuFlag::Unused, true);
     
     const uint8_t lowbyte = PopStack();
