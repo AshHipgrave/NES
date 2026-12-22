@@ -159,7 +159,7 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
     }
     else if (InAddress >= 0x6000 && InAddress <= 0xFFFF)
     {
-        return m_pCartridge->ReadProgramData(InAddress & 0x3FFF);
+        return m_pCartridge->ReadProgramData(InAddress);
     }
     else
     {
