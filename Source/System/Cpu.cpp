@@ -383,7 +383,7 @@ uint8_t Cpu::BIT(const OpCode& InOpCode)
 
     m_Registers.SetFlag(ECpuFlag::Zero, (m_Registers.Accumulator & value) == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, value & 0x80);
-    m_Registers.SetFlag(ECpuFlag::Overflow, value & 0x60);
+    m_Registers.SetFlag(ECpuFlag::Overflow, value & 0x40);
 
     m_Registers.ProgramCounter += InOpCode.Size;
 
