@@ -149,7 +149,7 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
     {
         EMULATOR_LOG_DEBUG("Attempting to read from I/O registers. This has not been implemented yet!");
 
-        return 0xFF;
+        return 0x40;
     }
     else if (InAddress >= 0x4018 && InAddress <= 0x401F)
     {
