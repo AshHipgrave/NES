@@ -53,6 +53,8 @@ Cpu::~Cpu()
 
 void Cpu::Reset()
 {
+    m_bIsNMIPending = false;
+
     m_Registers.ResetFlags();
 
     m_Registers.StackPointer = 0xFD;
