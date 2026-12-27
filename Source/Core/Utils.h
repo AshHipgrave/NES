@@ -54,25 +54,4 @@ namespace Utils
      * Returns true if we should log every instructions execution or not.
      */
     bool IsInstructionLoggingEnabled();
-
-    /**
-     * Logs the specified CPU instruction for debugging purposes. The format is matched as closely as possible to the example log supplied with the nestest ROM.
-     * 
-     * Example output:
-     * 
-     *     C000  4C F5 C5  JMP $C5F5           A:00 X:00 Y:00 P:24 SP:FD PPU:  0, 21 CYC:7
-     *     C5F5  A2 00     LDX #$00            A:00 X:00 Y:00 P:24 SP:FD PPU:  0, 30 CYC:10
-     *     C5F7  86 00     STX $00 = 00        A:00 X:00 Y:00 P:26 SP:FD PPU:  0, 36 CYC:12
-     * 
-     * The format used is:
-     *     'Program Counter' 'Instruction Memory' 'Decompiled Assembly Code' 'CPU Registers' 'PPU Scanline' 'PPU Cycle' 'Total CPU Cycles'
-     * 
-     * WARNING: This will significantly slow down the emulators execution speed.
-     */
-    void LogInstruction(const OpCode InOpCode, const CpuRegisters InCpuRegisters, const uint64_t InTotalCycles);
-
-    /**
-     * Decompiles the specified CPU instruction into an assembly code string so that it can be printed to a log.
-     */
-    std::string DecompileInstruction(const OpCode InOpCode, const CpuRegisters InCpuRegisters);
 }

@@ -3,6 +3,7 @@
 #include "System/Bus.h"
 #include "Logging/Log.h"
 #include "UI/UIManager.h"
+#include "Logging/TraceBuffer.h"
 
 Emulator::Emulator()
     : m_pDataBus(nullptr)
@@ -146,6 +147,10 @@ void Emulator::HandleEvents()
                 if (m_pDataBus->GetIsSingleStepEnabled() && sdlEvent.key.keysym.sym == SDLK_F5)
                 {
                     m_pDataBus->SetCanPerformSingleStep();
+                }
+                else if (sdlEvent.key.keysym.sym == SDLK_F6)
+                {
+                    EMULATOR_WRITE_TRACE();
                 }
                 break;
             }

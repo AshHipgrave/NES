@@ -165,6 +165,15 @@
     <ClCompile Include="Enums\InterruptType.cpp">
       <Filter>Header Files\Enums</Filter>
     </ClCompile>
+    <ClCompile Include="Logging\TraceBuffer.cpp">
+      <Filter>Source Files\Logging</Filter>
+    </ClCompile>
+    <ClCompile Include="Logging\TraceLine.cpp">
+      <Filter>Source Files\Logging</Filter>
+    </ClCompile>
+    <ClCompile Include="Types\TraceRecord.cpp">
+      <Filter>Source Files\Types</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Core\Core.h">
@@ -269,8 +278,14 @@
     <ClInclude Include="Enums\InterruptType.h">
       <Filter>Header Files\Enums</Filter>
     </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="TODO.txt" />
+    <ClInclude Include="Logging\TraceBuffer.h">
+      <Filter>Header Files\Types</Filter>
+    </ClInclude>
+    <ClInclude Include="Logging\TraceLine.h">
+      <Filter>Header Files\Types</Filter>
+    </ClInclude>
+    <ClInclude Include="Types\TraceRecord.h">
+      <Filter>Header Files\Types</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

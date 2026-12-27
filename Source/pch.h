@@ -16,7 +16,6 @@
 #include <errno.h>
 #include <float.h>
 #include <stddef.h>
-#include <string.h>
 #include <assert.h>
 #include <math.h>
 #include <limits.h>
@@ -49,6 +48,7 @@
 #include <functional>
 #include <unordered_map>
 #include <format>
+#include <charconv>
 
 ///
 /// Windows API (used by an ImGui dependency)

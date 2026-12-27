@@ -19,6 +19,7 @@ public:
     void Present(SDL_Renderer* InRenderer);
 
 private:
+    void DrawLogMenu();
     void DrawMainMenu();
     void DrawCpuStatusOverlay();
     void DrawLoadROMDialog();

@@ -469,4 +469,4 @@ const OpCode USBC_Immediate = { "*SBC", 2, 2, EAddressingMode::Immediate };
 /// Unimplemented opcodes
 ///
 
-const OpCode OP_NotImplemented = { "???", 0, 0, EAddressingMode::Implied };
+const OpCode OP_NotImplemented = { "???", 1, 2, EAddressingMode::Implied };

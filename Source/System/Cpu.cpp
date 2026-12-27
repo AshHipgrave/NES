@@ -6,6 +6,7 @@
 #include "Logging/Log.h"
 #include "Types/OpCodes.h"
 #include "Enums/CpuFlags.h"
+#include "Logging/TraceBuffer.h"
 #include "Enums/InterruptType.h"
 #include "Types/CpuRegisters.h"
 
@@ -134,9 +135,11 @@ uint8_t Cpu::Tick()
     const Instruction instruction = m_InstructionTable[opcode];
 
 #if EMULATOR_DEBUG_BUILD
+    TraceBuffer::GetInstance().Add(instruction.Code, m_Registers, m_CycleCount);
+
     if (Utils::IsInstructionLoggingEnabled())
     {
-        Utils::LogInstruction(instruction.Code, m_Registers, m_CycleCount);
+        TraceBuffer::GetInstance().WriteLatest();
     }
 #endif
 
@@ -149,6 +152,13 @@ uint8_t Cpu::Tick()
 CpuRegisters Cpu::GetRegisters() const
 {
     return m_Registers;
+}
+
+const OpCode& Cpu::GetOpCode(const uint8_t InAssembly) const
+{
+    assert(InAssembly < m_InstructionTable.size());
+
+    return m_InstructionTable[InAssembly].Code;
 }
 
 void Cpu::PushStack(const uint8_t InValue)
@@ -1024,8 +1034,13 @@ uint8_t Cpu::RTI(const OpCode& InOpCode)
 
 uint8_t Cpu::INV(const OpCode& InOpCode)
 {
+    // nestest in headless mode deliberately runs over into invalid memory when it's done, so we don't want to treat this as an error.
+#if !EMULATOR_RUN_NES_TEST_ROM
     EMULATOR_LOG_ERROR("Error: Attempted to execute an illegal opcode!");
+
+    EMULATOR_WRITE_TRACE();
     EMULATOR_DEBUG_BREAK();
+#endif
 
     return InOpCode.CycleCount;
 }

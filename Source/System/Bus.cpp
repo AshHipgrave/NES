@@ -186,9 +186,7 @@ uint8_t Bus::PeekData(const uint16_t InAddress) const
         return m_pCartridge->ReadProgramData(InAddress);
     }
 
-    EMULATOR_LOG_WARN("Attempting to peek out of bounds memory!");
-
-    return 0;
+    return 0xFF;
 }
 
 Cpu* Bus::GetCPU() const

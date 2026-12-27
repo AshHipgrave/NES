@@ -5,6 +5,7 @@
 #include "Core/Utils.h"
 #include "System/Bus.h"
 #include "System/PPU.h"
+#include "Logging/Log.h"
 #include "System/Memory.h"
 #include "System/Cartridge.h"
 #include "ImGui/imgui.h"
@@ -12,6 +13,26 @@
 #include "ImGui/imgui_impl_sdlrenderer2.h"
 #include "ImGui/imgui_memory_editor.h"
 #include "ImGui/ImGuiFileDialog.h"
+
+namespace
+{
+    struct LogLevelOption
+    {
+        const char* Label;
+        ELogLevel Level;
+    };
+
+    constexpr LogLevelOption k_LogLevelOptions[] =
+    {
+        { "Off",     ELogLevel::Off     },
+        { "Trace",   ELogLevel::Trace   },
+        { "Debug",   ELogLevel::Debug   },
+        { "Info",    ELogLevel::Info    },
+        { "Warning", ELogLevel::Warning },
+        { "Error",   ELogLevel::Error   },
+        { "Fatal",   ELogLevel::Fatal   },
+    };
+}
 
 UIManager::UIManager()
 {
@@ -93,7 +114,7 @@ void UIManager::Draw()
         DrawLoadROMDialog();
 
     Bus* bus = Bus::Get();
-    bus->SetSingleStepModeEnabled(m_bEnableSingleStepMode); // TODO: Hack - The UI's Draw function shouldn't change the state of another class.
+    bus->SetSingleStepModeEnabled(m_bEnableSingleStepMode);
 
     if (m_bWorkRAMMemoryViewer)
         m_pWorkRAMViewer->DrawWindow("Work RAM", bus->GetMemory()->m_MemoryBuffer, 2048);
@@ -119,6 +140,24 @@ void UIManager::Present(SDL_Renderer* InRenderer)
     ImGui::Render();
     ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), InRenderer);
     SDL_RenderPresent(InRenderer);
+}
+
+void UIManager::DrawLogMenu()
+{
+    if (ImGui::BeginMenu("Log Level"))
+    {
+        const ELogLevel currentLevel = Log::GetInstance().GetLogLevel();
+
+        for (const LogLevelOption& option : k_LogLevelOptions)
+        {
+            if (ImGui::MenuItem(option.Label, NULL, option.Level == currentLevel))
+            {
+                Log::GetInstance().SetLogLevel(option.Level);
+            }
+        }
+
+        ImGui::EndMenu();
+    }
 }
 
 void UIManager::DrawMainMenu()
@@ -157,6 +196,13 @@ void UIManager::DrawMainMenu()
 
             ImGui::MenuItem("Enable OAM Data Viewer", NULL, &m_bShowOAMDataMemoryViewer);
             ImGui::MenuItem("Enable Nametable Viewer", NULL, &m_bShowNametableMemoryViewer);
+
+            ImGui::EndMenu();
+        }
+
+        if (ImGui::BeginMenu("Log"))
+        {
+            DrawLogMenu();
 
             ImGui::EndMenu();
         }

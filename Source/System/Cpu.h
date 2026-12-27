@@ -47,6 +47,11 @@ public:
      */
     CpuRegisters GetRegisters() const;
 
+    /**
+     * Returns the OpCode struct type of the specified opcode assembly representation 
+     */
+    const OpCode& GetOpCode(const uint8_t InAssembly) const;
+
 private:
     /**
      * Pushes the specified value to the top of the stack.
