@@ -30,7 +30,7 @@ public:
     /**
      * Loads the specified ROM file into program memory and begins executing it.
      */
-    void LoadCartridge(const std::string& InFileName);
+    bool LoadCartridge(const std::string& InFileName);
 
     /**
      * Executes a single clock cycle

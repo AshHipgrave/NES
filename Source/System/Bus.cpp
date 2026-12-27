@@ -47,11 +47,16 @@ void Bus::InitDevices()
     m_pMemory = new Memory();
 }
 
-void Bus::LoadCartridge(const std::string& InFileName)
+bool Bus::LoadCartridge(const std::string& InFileName)
 {
     m_pCartridge = Cartridge::LoadFromFile(InFileName);
-    m_pPPU->LoadCartridge(m_pCartridge);
 
+    if (!m_pCartridge)
+    {
+        return false;
+    }
+
+    m_pPPU->LoadCartridge(m_pCartridge);
     m_pCpu->Reset();
 
     // PPU advances 3 pixels per cycle during a CPU reset (at 7 cycles that means the PPU needs to advance 7 * 3 steps)
@@ -59,6 +64,8 @@ void Bus::LoadCartridge(const std::string& InFileName)
     {
         m_pPPU->Tick();
     }
+
+    return true;
 }
 
 void Bus::Tick()

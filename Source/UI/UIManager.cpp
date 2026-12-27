@@ -133,6 +133,9 @@ void UIManager::Draw()
 
     if (m_bShowImGuiDemoWindow)
         ImGui::ShowDemoWindow(&m_bShowImGuiDemoWindow);
+
+    if (m_bShowLoadROMFailedDialog)
+        DrawROMLoadErrorDialog();
 }
 
 void UIManager::Present(SDL_Renderer* InRenderer)
@@ -294,10 +297,34 @@ void UIManager::DrawLoadROMDialog()
         {
             const std::string romFile = ImGuiFileDialog::Instance()->GetFilePathName();
 
-            Bus::Get()->LoadCartridge(romFile);
+            m_bShowLoadROMFailedDialog = !Bus::Get()->LoadCartridge(romFile);
         }
 
         ImGuiFileDialog::Instance()->Close();
         m_bShowLoadROMDialog = false;
+    }
+}
+
+void UIManager::DrawROMLoadErrorDialog()
+{
+    ImGui::OpenPopup("Error");
+
+    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+
+    if (ImGui::BeginPopupModal("Error", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        ImGui::Text("ROM file failed to load!");
+        ImGui::Text("Check it is a valid NES ROM and try again.");
+        ImGui::Spacing();
+
+        if (ImGui::Button("OK", ImVec2(60, 0))) 
+        {
+            ImGui::CloseCurrentPopup();
+
+            m_bShowLoadROMFailedDialog = false;
+        }
+
+        ImGui::EndPopup();
     }
 }

@@ -24,7 +24,11 @@ private:
     void DrawCpuStatusOverlay();
     void DrawLoadROMDialog();
 
+    void DrawROMLoadErrorDialog();
+
 private:
+    bool m_bShowLoadROMFailedDialog = false;
+
     // Toggles
     bool m_bShowLoadROMDialog = false;
     bool m_bShowCpuStatusOverlay = false;
