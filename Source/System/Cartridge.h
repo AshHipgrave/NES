@@ -10,18 +10,21 @@ public:
     Cartridge();
     ~Cartridge();
 
-    static Cartridge* LoadFromFile(const std::string& InFileName);
+    static std::unique_ptr<Cartridge> LoadFromFile(const std::string& InFileName);
 
     uint8_t ReadProgramData(const uint16_t InAddress) const;
     uint8_t ReadCharacterData(const uint16_t InAddress) const;
 
     void WriteProgramData(const uint8_t InData, const uint16_t InAddress);
+    void WriteCharacterData(const uint8_t InData, const uint16_t InAddress);
 
     EMirrorMode GetMirrorMode() const;
 
 private:
     uint8_t m_MapperID = 0;
     EMirrorMode m_MirrorMode;
+
+    bool m_bHasCharacterRAM = false;
 
     std::vector<uint8_t> m_ProgramROM;
     std::vector<uint8_t> m_CharacterROM;

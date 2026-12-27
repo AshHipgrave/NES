@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "System/Cartridge.h"
+#include "Enums/MirrorMode.h"
 #include "Logging/Log.h"
 
 Cartridge::Cartridge()
@@ -12,10 +13,8 @@ Cartridge::~Cartridge()
 
 }
 
-Cartridge* Cartridge::LoadFromFile(const std::string& InFileName)
+std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName)
 {
-    Cartridge* cartridge = new Cartridge();
-
     std::ifstream romFile(InFileName, std::ios::binary);
 
     if (!romFile)
@@ -25,12 +24,12 @@ Cartridge* Cartridge::LoadFromFile(const std::string& InFileName)
     }
 
     // Read 'NES' magic header to ensure it's correct
-    uint8_t header[16];
-    romFile.read((char*)header, 16);
+    uint8_t header[16] = {};
+    romFile.read(reinterpret_cast<char*>(header), 16);
 
-    if (header[0] != 'N' || header[1] != 'E' || header[2] != 'S' || header[3] != 0x1A)
+    if (!romFile || header[0] != 'N' || header[1] != 'E' || header[2] != 'S' || header[3] != 0x1A)
     {
-        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it does not appear to be a valid NES ROM(missing magic header).", InFileName.c_str());
+        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it does not appear to be a valid NES ROM (missing magic header).", InFileName.c_str());
         return nullptr;
     }
 
@@ -39,18 +38,64 @@ Cartridge* Cartridge::LoadFromFile(const std::string& InFileName)
     int charROMSize = header[5] * 8 * 1024;     // CHR-ROM in 8KB units
 
     // Mapper and mirroring
-    cartridge->m_MapperID = (header[6] >> 4) | (header[7] & 0xF0);
-    cartridge->m_MirrorMode = static_cast<EMirrorMode>(header[6] & 0x01);
+    const bool bIsVerticalMirroring = (header[6] & 0x01) != 0;
+    const bool bHasTrainer = (header[6] & 0x04) != 0;
+    const bool bIsFourScreen = (header[6] & 0x08) != 0;
+    
+    // Some NES ROMs have junk text (e.g. "DiskDude!" in their header), which needs to be skipped so it doesn't mess up parsing.
+    const bool bIsNES2Header = (header[7] & 0x0C) == 0x08;
+    const bool bHasJunkInHeader = !bIsNES2Header && (header[12] | header[13] | header[14] | header[15]) != 0;
+
+    const uint8_t mapperLow = header[6] >> 4;
+    const uint8_t mapperHigh = bHasJunkInHeader ? 0 : (header[7] & 0xF0);
+    const uint8_t mapperId = mapperHigh | mapperLow;
+
+    // TODO: Add support for mappers
+    if (programROMSize == 0)
+    {
+        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it uses mapper {} which is not supported yet", InFileName, mapperId);
+        return nullptr;
+    }
+
+    // Trainer has 512 bytes of extra code between the header and PRG-ROM which we should skip
+    if (bHasTrainer)
+    {
+        romFile.seekg(512, std::ios::cur);
+    }
+
+    std::unique_ptr<Cartridge> cartridge = std::make_unique<Cartridge>();
+
+    cartridge->m_MapperID = mapperId;
+
+    if (bIsFourScreen)
+    {
+        cartridge->m_MirrorMode = EMirrorMode::FourScreen;
+    }
+    else
+    {
+        cartridge->m_MirrorMode = bIsVerticalMirroring ? EMirrorMode::Vertical : EMirrorMode::Horizontal;
+    }
 
     // Load PRG-ROM
     cartridge->m_ProgramROM.resize(programROMSize);
-    romFile.read((char*)cartridge->m_ProgramROM.data(), programROMSize);
+    romFile.read(reinterpret_cast<char*>(cartridge->m_ProgramROM.data()), programROMSize);
 
     // Load CHR-ROM (optional)
-    if (charROMSize > 0)
+    if (charROMSize == 0)
+    {
+        cartridge->m_bHasCharacterRAM = true;
+        cartridge->m_CharacterROM.resize(8 * 1024);
+    }
+    else
     {
         cartridge->m_CharacterROM.resize(charROMSize);
-        romFile.read((char*)cartridge->m_CharacterROM.data(), charROMSize);
+        romFile.read(reinterpret_cast<char*>(cartridge->m_CharacterROM.data()), charROMSize);
+    }
+
+    if (!romFile)
+    {
+        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', its size does not match the size in the header.", InFileName);
+        return nullptr;
     }
 
     return cartridge;
@@ -76,6 +121,14 @@ void Cartridge::WriteProgramData(const uint8_t InData, const uint16_t InAddress)
     if (InAddress < 0x8000)
     {
         m_ProgramRAM[InAddress & 0x1FFF] = InData;
+    }
+}
+
+void Cartridge::WriteCharacterData(const uint8_t InData, const uint16_t InAddress)
+{
+    if (m_bHasCharacterRAM)
+    {
+        m_CharacterROM[InAddress] = InData;
     }
 }
 

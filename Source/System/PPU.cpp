@@ -260,6 +260,10 @@ void PPU::InternalWriteData(const uint8_t InData, const uint16_t InAddress)
     {
         m_pNametablePointers[(address >> 10) & 0x03][address & 0x03FF] = InData;
     }
+    else
+    {
+        m_pCartridge->WriteCharacterData(InData, address);
+    }
 }
 
 void PPU::ConfigureMirroring(const EMirrorMode InMirroringMode)
@@ -281,6 +285,11 @@ void PPU::ConfigureMirroring(const EMirrorMode InMirroringMode)
             break;
 
         case EMirrorMode::FourScreen:
+            m_pNametablePointers[0] = m_NametableVRAM.data();
+            m_pNametablePointers[1] = m_NametableVRAM.data() + 0x0400;
+            m_pNametablePointers[2] = m_NametableVRAM.data() + 0x0800;
+            m_pNametablePointers[3] = m_NametableVRAM.data() + 0x0C00;
+            break;
         case EMirrorMode::SingleScreen:
         default:
             // TODO.

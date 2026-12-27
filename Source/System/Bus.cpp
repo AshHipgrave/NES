@@ -10,6 +10,8 @@
 
 Bus* Bus::g_pBus = nullptr;
 
+Bus::~Bus() = default;
+
 Bus::Bus()
     : m_pPPU(nullptr)
     , m_pCpu(nullptr)
@@ -19,22 +21,6 @@ Bus::Bus()
     g_pBus = this;
 }
 
-Bus::~Bus()
-{
-    // TODO: Use smart pointers...
-
-    delete m_pMemory;
-    delete m_pPPU;
-    delete m_pCpu;
-
-    if (m_pCartridge)
-        delete m_pCartridge;
-
-    m_pMemory = nullptr;
-    m_pPPU = nullptr;
-    m_pCpu = nullptr;
-}
-
 Bus* Bus::Get()
 {
     return g_pBus;
@@ -42,21 +28,26 @@ Bus* Bus::Get()
 
 void Bus::InitDevices()
 {
-    m_pCpu = new Cpu(this);
-    m_pPPU = new PPU(this);
-    m_pMemory = new Memory();
+    m_pCpu = std::make_unique<Cpu>(this);
+    m_pPPU = std::make_unique<PPU>(this);
+    m_pMemory = std::make_unique<Memory>();
 }
 
 bool Bus::LoadCartridge(const std::string& InFileName)
 {
-    m_pCartridge = Cartridge::LoadFromFile(InFileName);
+    std::unique_ptr<Cartridge> cartridge = Cartridge::LoadFromFile(InFileName);
 
-    if (!m_pCartridge)
+    if (cartridge == nullptr)
     {
         return false;
     }
 
-    m_pPPU->LoadCartridge(m_pCartridge);
+    m_bIsFrameComplete = false;
+
+    m_pCartridge = std::move(cartridge);
+    InitDevices();
+
+    m_pPPU->LoadCartridge(m_pCartridge.get());
     m_pCpu->Reset();
 
     // PPU advances 3 pixels per cycle during a CPU reset (at 7 cycles that means the PPU needs to advance 7 * 3 steps)
@@ -211,22 +202,22 @@ uint8_t Bus::PeekData(const uint16_t InAddress) const
 
 Cpu* Bus::GetCPU() const
 {
-    return m_pCpu;
+    return m_pCpu.get();
 }
 
 PPU* Bus::GetPPU() const
 {
-    return m_pPPU;
+    return m_pPPU.get();
 }
 
 Memory* Bus::GetMemory() const
 {
-    return m_pMemory;
+    return m_pMemory.get();
 }
 
 Cartridge* Bus::GetCartridge() const
 {
-    return m_pCartridge;
+    return m_pCartridge.get();
 }
 
 bool Bus::GetIsSingleStepEnabled() const

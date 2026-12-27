@@ -148,14 +148,17 @@ uint16_t Cpu::Tick()
     }
 #endif
 
-    uint8_t cycles = (this->*instruction.PFN_OpCodeHandlerFunction)(instruction.Code);
-    m_CycleCount += cycles;
+    uint16_t cycles = (this->*instruction.PFN_OpCodeHandlerFunction)(instruction.Code);
 
     if (m_bIsDMAStallPending)
     {
         m_bIsDMAStallPending = false;
+        
+        // Stall takes an extra cycle if it starts on an odd cycle
         cycles += 513 + ((m_CycleCount + cycles) & 1);
     }
+
+    m_CycleCount += cycles;
 
     return cycles;
 }

@@ -92,15 +92,13 @@ public:
     bool ConsumeFrameComplete();
 
 private:
-    // TODO: Make smart pointers:
-    Cpu* m_pCpu = nullptr;
-    PPU* m_pPPU = nullptr;
-    Memory* m_pMemory = nullptr;
-    Cartridge* m_pCartridge = nullptr;
-
-    bool m_bIsFrameComplete = false;
+    std::unique_ptr<Cpu> m_pCpu;
+    std::unique_ptr<PPU> m_pPPU;
+    std::unique_ptr<Memory> m_pMemory;
+    std::unique_ptr<Cartridge> m_pCartridge;
 
     bool m_bCanSingleStep = false;
+    bool m_bIsFrameComplete = false;
     bool m_bEnableSingleStepMode = false;
 
     static Bus* g_pBus;
