@@ -132,7 +132,7 @@ uint8_t Cpu::Tick()
     }
 
     const uint8_t opcode = m_pDataBus->ReadData(m_Registers.ProgramCounter);
-    const Instruction instruction = m_InstructionTable[opcode];
+    const Instruction& instruction = m_InstructionTable[opcode];
 
 #if EMULATOR_DEBUG_BUILD
     TraceBuffer::GetInstance().Add(instruction.Code, m_Registers, m_CycleCount);
