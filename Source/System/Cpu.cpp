@@ -124,7 +124,7 @@ void Cpu::HandleInterrupt(const EInterruptType InInterruptType)
     }
 }
 
-uint8_t Cpu::Tick()
+uint16_t Cpu::Tick()
 {
     if (m_bIsNMIPending)
     {
