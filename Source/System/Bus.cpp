@@ -75,7 +75,7 @@ void Bus::Tick()
         return;
     }
 
-    const uint8_t cpuCycles = m_pCpu->Tick();
+    const uint16_t cpuCycles = m_pCpu->Tick();
 
     for (int i = 0; i < cpuCycles * 3; i++)
     {
@@ -116,7 +116,14 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     }
     else if (InAddress == 0x4014)
     {
-        EMULATOR_LOG_DEBUG("Attempting to write to DMA address. This has not been implemented yet!");
+        const uint16_t sourceAddress = static_cast<uint16_t>(InData << 8);
+
+        for (uint16_t i = 0; i < 256; i++)
+        {
+            m_pPPU->WriteData(ReadData(sourceAddress + i), 0x0004);
+        }
+
+        m_pCpu->RequestDMAStall();
     }
     else if (InAddress >= 0x4016 && InAddress <= 0x4017)
     {

@@ -29,6 +29,11 @@ public:
     void RequestNMI();
 
     /**
+     * Simulates a CPU stall after performing a DMA write
+     */
+    void RequestDMAStall();
+
+    /**
      * Handles a CPU interrupt either from an IRQ ('Interrupt Request'), NMI ('Non-Maskable Interrupt') or BRK ('Break' instruction).
      * NMI and BRK are non-maskable (aka the CPU will always handle it the very next cycle).
      * IRQ is only handled if the CPU 'InterruptDisable' flag is false.
@@ -40,7 +45,7 @@ public:
     /**
      * Executes a single CPU instruction.
      */
-    uint8_t Tick();
+    uint16_t Tick();
 
     /**
      * Returns a copy of the CPU register state
@@ -160,6 +165,7 @@ private:
 
 private:
     bool m_bIsNMIPending = false;
+    bool m_bIsDMAStallPending = false;
 
     uint64_t m_CycleCount = 0;
 

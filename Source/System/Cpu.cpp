@@ -79,6 +79,11 @@ void Cpu::RequestNMI()
     m_bIsNMIPending = true;
 }
 
+void Cpu::RequestDMAStall()
+{
+    m_bIsDMAStallPending = true;
+}
+
 void Cpu::HandleInterrupt(const EInterruptType InInterruptType)
 {
     const bool bAreInterruptsDisabled = m_Registers.IsFlagSet(ECpuFlag::InterruptDisable);
@@ -143,8 +148,14 @@ uint8_t Cpu::Tick()
     }
 #endif
 
-    const uint8_t cycles = (this->*instruction.PFN_OpCodeHandlerFunction)(instruction.Code);
+    uint8_t cycles = (this->*instruction.PFN_OpCodeHandlerFunction)(instruction.Code);
     m_CycleCount += cycles;
+
+    if (m_bIsDMAStallPending)
+    {
+        m_bIsDMAStallPending = false;
+        cycles += 513 + ((m_CycleCount + cycles) & 1);
+    }
 
     return cycles;
 }
