@@ -50,6 +50,12 @@ std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName
     const uint8_t mapperHigh = bHasJunkInHeader ? 0 : (header[7] & 0xF0);
     const uint8_t mapperId = mapperHigh | mapperLow;
 
+    if (bIsNES2Header && ((header[8] & 0x0F) != 0 || header[9] != 0))
+    {
+        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it contains NES 2.0 features which are not currently supported", InFileName);
+        return nullptr;
+    }
+
     if (programROMSize == 0)
     {
         EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it does not contain any program ROM", InFileName);
