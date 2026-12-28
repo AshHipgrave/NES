@@ -62,6 +62,8 @@ void Emulator::Run()
                 if (m_pDataBus->GetIsSingleStepEnabled())
                 {
                     m_pDataBus->Tick();
+
+                    pendingTime = 0.0;
                 }
                 else
                 {
@@ -73,6 +75,13 @@ void Emulator::Run()
                         }
 
                         pendingTime -= k_SecondsPerFrame;
+
+                        const uint64_t timeSpent = ::SDL_GetPerformanceCounter() - timeNow;
+
+                        if (static_cast<double>(timeSpent) / ::SDL_GetPerformanceFrequency() > k_SecondsPerFrame)
+                        {
+                            pendingTime = 0.0;
+                        }
                     }
                 }
             }
