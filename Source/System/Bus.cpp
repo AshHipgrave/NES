@@ -149,26 +149,18 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
     }
     else if (InAddress >= 0x4000 && InAddress <= 0x4013)
     {
-        EMULATOR_LOG_DEBUG("Attempting to read from APU registers. This has not been implemented yet!");
-
         return 0xFF;
     }
     else if (InAddress == 0x4014)
     {
-        EMULATOR_LOG_DEBUG("Attempting to read from DMA address. This has not been implemented yet!");
-
         return 0xFF;
     }
     else if (InAddress == 0x4015)
     {
-        EMULATOR_LOG_DEBUG("Attempting to read from APU registers. This has not been implemented yet!");
-
         return 0x00;
     }
     else if (InAddress >= 0x4016 && InAddress <= 0x4017)
     {
-        EMULATOR_LOG_DEBUG("Attempting to read from I/O registers. This has not been implemented yet!");
-
         return 0x40;
     }
     else if (InAddress >= 0x4018 && InAddress <= 0x401F)
