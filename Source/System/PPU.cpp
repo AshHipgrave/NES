@@ -202,7 +202,7 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
     {
         case 0x0002:
         {
-            m_OpenBus = (m_Registers.GetStatusFlags() & 0xE0) | (m_LastReadBuffer & 0x1F);
+            m_OpenBus = (m_Registers.GetStatusFlags() & 0xE0) | (m_OpenBus & 0x1F);
 
             m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::VBlank, false);
             m_bWriteLatchStatus = false;
@@ -230,7 +230,7 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
 
     EMULATOR_LOG_DEBUG("Ignored read from invalid PPU register address {}", InAddress);
 
-    return 0;
+    return m_OpenBus;
 }
 
 int16_t PPU::GetCurrentScanLine() const
