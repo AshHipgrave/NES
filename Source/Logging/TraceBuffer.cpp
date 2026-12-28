@@ -283,3 +283,8 @@ void TraceBuffer::WriteToFile(const std::string& InFileName)
         file << line.GetText();
     }
 }
+
+void TraceBuffer::Clear()
+{
+    m_RecordCount = 0;
+}

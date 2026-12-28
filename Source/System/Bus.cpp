@@ -47,6 +47,9 @@ bool Bus::LoadCartridge(const std::string& InFileName)
     m_pCartridge = std::move(cartridge);
     InitDevices();
 
+    // Clear any pending logs from the previous cartridge
+    TraceBuffer::GetInstance().Clear();
+
     m_pPPU->LoadCartridge(m_pCartridge.get());
     m_pCpu->Reset();
 

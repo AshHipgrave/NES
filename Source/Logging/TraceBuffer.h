@@ -29,6 +29,8 @@ public:
     void WriteLatest();
     void WriteToFile(const std::string& InFileName);
 
+    void Clear();
+
 private:
     TraceBuffer();
 
