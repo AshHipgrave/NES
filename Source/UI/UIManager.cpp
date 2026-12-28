@@ -175,6 +175,7 @@ void UIManager::DrawMainMenu()
             {
                 IGFD::FileDialogConfig config;
                 config.path = ".";
+                config.flags |= ImGuiFileDialogFlags_CaseInsensitiveExtention;
 
                 if (std::filesystem::is_directory("./ROMs"))
                     config.path = "./ROMs";
