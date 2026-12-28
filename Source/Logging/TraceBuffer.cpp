@@ -40,14 +40,14 @@ void TraceBuffer::AppendOperand(TraceLine& OutLine, const OpCode& InOpCode, cons
         case EAddressingMode::Relative:
         {
             OutLine.Text(" $");
-            OutLine.Hex8(operand);
+            OutLine.Hex16(InRecord.Address);
             return;
         }
         case EAddressingMode::Indirect:
         {
             OutLine.Text(" ($");
             OutLine.Hex16(operandAddress);
-            OutLine.Text(") =");
+            OutLine.Text(") = ");
             OutLine.Hex16(InRecord.Address);
             return;
         }
@@ -121,7 +121,7 @@ void TraceBuffer::AppendRecord(TraceLine& OutLine, const TraceRecord& InRecord)
     const OpCode& opcode = Bus::Get()->GetCPU()->GetOpCode(InRecord.OpData[0]);
 
     OutLine.Hex16(InRecord.ProgramCounter);
-    OutLine.Text(" ");
+    OutLine.Text("  ");
     OutLine.Hex8(InRecord.OpData[0]);
 
     for (uint8_t i = 1; i < opcode.Size; i++)
