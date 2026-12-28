@@ -43,6 +43,7 @@ private:
     uint16_t m_ScanLine;
     uint16_t m_CurrentCycle;
 
+    uint8_t m_OpenBus;
     uint8_t m_LastReadBuffer;
 
     PPURegisters m_Registers;

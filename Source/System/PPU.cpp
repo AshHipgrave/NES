@@ -11,6 +11,7 @@
 PPU::PPU(Bus* InDataBus)
     : m_pDataBus(InDataBus)
 {
+    m_OpenBus = 0;
     m_ScanLine = 0;
     m_CurrentCycle = 0;
     m_LastReadBuffer = 0;
@@ -105,6 +106,8 @@ void PPU::LoadCartridge(Cartridge* InCartridge)
 
 void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
 {
+    m_OpenBus = InData;
+
     switch (InAddress)
     {
         case 0x0000:
@@ -199,27 +202,29 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
     {
         case 0x0002:
         {
-            const uint8_t result = (m_Registers.GetStatusFlags() & 0xE0) | (m_LastReadBuffer & 0x1F);
+            m_OpenBus = (m_Registers.GetStatusFlags() & 0xE0) | (m_LastReadBuffer & 0x1F);
 
             m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::VBlank, false);
             m_bWriteLatchStatus = false;
 
-            return result;
+            return m_OpenBus;
         }
         case 0x0004:
         {
-            return m_OAMData[m_Registers.OAMAddress];
+            m_OpenBus = m_OAMData[m_Registers.OAMAddress];
+
+            return m_OpenBus;
         }
         case 0x0007:
         {
-            const uint8_t data = InternalReadData(m_Registers.VRAMAddress);
+            m_OpenBus = InternalReadData(m_Registers.VRAMAddress);
 
             const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VRAMIncrement);
             const uint8_t incrementAmount = bIsInVerticalIncrementMode ? 32 : 1;
 
             m_Registers.VRAMAddress = (m_Registers.VRAMAddress + incrementAmount) & 0x7FFF;
 
-            return data;
+            return m_OpenBus;
         }
     }
 
@@ -260,7 +265,7 @@ uint8_t PPU::InternalReadData(const uint16_t InAddress)
 
     if (address >= 0x3F00)
     {
-        return m_PaletteTable[GetPaletteIndex(address)];
+        return (m_OpenBus & 0xC0) | m_PaletteTable[GetPaletteIndex(address)];
     }
 
     return bufferedData;
