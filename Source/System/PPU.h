@@ -47,7 +47,7 @@ private:
     std::array<uint8_t, 256> m_OAMData;
     std::array<uint8_t, 32> m_PaletteTable;
 
-    std::array<uint8_t, 2048> m_NametableVRAM;
+    std::array<uint8_t, 4096> m_NametableVRAM;
     std::array<uint8_t*, 4> m_pNametablePointers;
 
     Bus* m_pDataBus = nullptr;
