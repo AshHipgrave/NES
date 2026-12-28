@@ -81,9 +81,9 @@ bool Bus::HasCartridgeLoaded() const
     return m_pCartridge != nullptr;
 }
 
-void Bus::NotifyVBlank()
+void Bus::NotifyVBlank(const bool bHandleAfterNextInstruction)
 {
-    m_pCpu->RequestNMI();
+    m_pCpu->RequestNMI(bHandleAfterNextInstruction);
 }
 
 void Bus::NotifyFrameComplete()

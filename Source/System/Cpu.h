@@ -26,7 +26,7 @@ public:
     /**
      * Notifies the CPU that an NMI has been triggered
      */
-    void RequestNMI();
+    void RequestNMI(const bool bHandleAfterNextInstruction = false);
 
     /**
      * Simulates a CPU stall after performing a DMA write
@@ -165,6 +165,7 @@ private:
 
 private:
     bool m_bIsNMIPending = false;
+    bool m_bShouldDelayNMI = false;
     bool m_bIsDMAStallPending = false;
 
     uint64_t m_CycleCount = 0;

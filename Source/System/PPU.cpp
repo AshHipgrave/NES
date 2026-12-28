@@ -118,7 +118,7 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
             // NMIEnable was changed from disabled to enabled during VBlank. Doing so should trigger an NMI immediately
             if (bWasNMIEnabledBefore == false && bIsNMIEnabledAfter == true && bIsInVBlank == true)
             {
-                m_pDataBus->NotifyVBlank();
+                m_pDataBus->NotifyVBlank(true);
             }
             break;
         }

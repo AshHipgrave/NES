@@ -74,9 +74,11 @@ void Cpu::Reset()
     m_CycleCount += 7;
 }
 
-void Cpu::RequestNMI()
+void Cpu::RequestNMI(const bool bHandleAfterNextInstruction)
 {
     m_bIsNMIPending = true;
+
+    m_bShouldDelayNMI = bHandleAfterNextInstruction;
 }
 
 void Cpu::RequestDMAStall()
@@ -126,7 +128,10 @@ void Cpu::HandleInterrupt(const EInterruptType InInterruptType)
 
 uint16_t Cpu::Tick()
 {
-    if (m_bIsNMIPending)
+    const bool bIsNMIDelayed = m_bShouldDelayNMI;
+    m_bShouldDelayNMI = false;
+
+    if (m_bIsNMIPending && !bIsNMIDelayed)
     {
         m_bIsNMIPending = false;
 

@@ -45,7 +45,7 @@ public:
     /**
      * Called by the PPU to trigger an NMI on the next CPU cycle
      */
-    void NotifyVBlank();
+    void NotifyVBlank(const bool bHandleAfterNextInstruction = false);
 
     /**
      * Called by the PPU when it completes rendering a full frame
