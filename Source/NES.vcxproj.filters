@@ -287,5 +287,8 @@
     <ClInclude Include="Types\TraceRecord.h">
       <Filter>Header Files\Types</Filter>
     </ClInclude>
+    <ClInclude Include="Types\RegionTiming.h">
+      <Filter>Header Files\Types</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
