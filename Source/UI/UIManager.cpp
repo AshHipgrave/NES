@@ -48,10 +48,12 @@ UIManager::UIManager()
 
 UIManager::~UIManager()
 {
-    if (m_pWorkRAMViewer)
+    if (ImGui::GetCurrentContext() != nullptr)
     {
-        delete m_pWorkRAMViewer;
-        m_pWorkRAMViewer = nullptr;
+        ImGui_ImplSDLRenderer2_Shutdown();
+        ImGui_ImplSDL2_Shutdown();
+
+        ImGui::DestroyContext();
     }
 }
 

@@ -15,21 +15,11 @@ Emulator::Emulator()
 
 Emulator::~Emulator()
 {
-    if (m_pRenderer)
-    {
-        m_pRenderer.release();
-        m_pRenderer = nullptr;
-    }
-
-    if (m_pWindow)
-    {
-        m_pWindow.release();
-        m_pWindow = nullptr;
-    }
+    m_pUIManager.reset();
+    m_pRenderer.reset();
+    m_pWindow.reset();
 
     ::SDL_Quit();
-
-    m_pDataBus = nullptr;
 }
 
 void Emulator::Run()
