@@ -50,8 +50,14 @@ std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName
     const uint8_t mapperHigh = bHasJunkInHeader ? 0 : (header[7] & 0xF0);
     const uint8_t mapperId = mapperHigh | mapperLow;
 
-    // TODO: Add support for mappers
     if (programROMSize == 0)
+    {
+        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it does not contain any program ROM", InFileName);
+        return;
+    }
+
+    // TODO: Add support for mappers
+    if (mapperId != 0)
     {
         EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it uses mapper {} which is not supported yet", InFileName, mapperId);
         return nullptr;
