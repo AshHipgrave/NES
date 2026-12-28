@@ -14,6 +14,7 @@ void Log::Init()
     m_Logger = std::make_shared<spdlog::logger>(spdlog::logger("Emulator", { consoleLogger, fileLogger }));
 
     m_Logger->set_pattern("%v");
+    m_Logger->flush_on(spdlog::level::err);
 
 #if EMULATOR_DEBUG_BUILD
     m_Logger->set_level(spdlog::level::debug);
