@@ -31,9 +31,22 @@ void Emulator::Run()
 
     m_bIsRunning = true;
 
+    double pendingTime = 0.0;
+    uint64_t previousTime = ::SDL_GetPerformanceCounter();
+
+    // TODO: Add PAL support
+    constexpr double k_SecondsPerFrame = 1.0 / 60.0988; // NTSC
+
     while (m_bIsRunning)
     {
         HandleEvents();
+
+        const uint64_t timeNow = ::SDL_GetPerformanceCounter();
+        const double elapsedTime = static_cast<double>(timeNow - previousTime) / ::SDL_GetPerformanceFrequency();
+
+        previousTime = timeNow;
+
+        pendingTime = std::min(pendingTime + elapsedTime, 0.1);
 
         // Re-check because 'HandleEvents' can set this to false.
         if (m_bIsRunning)
@@ -52,9 +65,14 @@ void Emulator::Run()
                 }
                 else
                 {
-                    while (m_pDataBus->ConsumeFrameComplete() == false)
+                    while (pendingTime >= k_SecondsPerFrame)
                     {
-                        m_pDataBus->Tick();
+                        while (m_pDataBus->ConsumeFrameComplete() == false)
+                        {
+                            m_pDataBus->Tick();
+                        }
+
+                        pendingTime -= k_SecondsPerFrame;
                     }
                 }
             }
