@@ -59,7 +59,7 @@ std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName
     if (programROMSize == 0)
     {
         EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it does not contain any program ROM", InFileName);
-        return;
+        return nullptr;
     }
 
     // TODO: Add support for mappers
