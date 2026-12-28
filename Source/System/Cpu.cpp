@@ -152,7 +152,7 @@ uint16_t Cpu::Tick()
     const Instruction& instruction = m_InstructionTable[opcode];
 
 #if EMULATOR_DEBUG_BUILD
-    TraceBuffer::GetInstance().Add(instruction.Code, m_Registers, m_CycleCount);
+    TraceBuffer::GetInstance().Add(opcode, instruction.Code, m_Registers, m_CycleCount);
 
     if (Utils::IsInstructionLoggingEnabled())
     {

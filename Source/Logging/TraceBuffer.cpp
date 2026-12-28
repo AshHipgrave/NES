@@ -154,7 +154,7 @@ void TraceBuffer::AppendRecord(TraceLine& OutLine, const TraceRecord& InRecord)
     OutLine.Decimal(InRecord.Cycles);
 }
 
-void TraceBuffer::Add(const OpCode& InOpCode, const CpuRegisters& InRegisterState, const uint64_t InTotalCycles)
+void TraceBuffer::Add(const uint8_t InFetchedOpCode, const OpCode& InOpCode, const CpuRegisters& InRegisterState, const uint64_t InTotalCycles)
 {
     const Bus* dataBus = Bus::Get();
     const PPU* ppu = dataBus->GetPPU();
@@ -172,7 +172,7 @@ void TraceBuffer::Add(const OpCode& InOpCode, const CpuRegisters& InRegisterStat
     record.Flags = InRegisterState.GetFlags();
     record.StackPointer = InRegisterState.StackPointer;
 
-    record.OpData[0] = dataBus->PeekData(InRegisterState.ProgramCounter);
+    record.OpData[0] = InFetchedOpCode;
 
     for (uint8_t i = 1; i < InOpCode.Size; i++)
     {
