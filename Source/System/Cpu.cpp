@@ -54,6 +54,7 @@ Cpu::~Cpu()
 
 void Cpu::Reset()
 {
+    m_bIsHalted = false;
     m_bIsNMIPending = false;
 
     m_Registers.ResetFlags();
@@ -128,6 +129,12 @@ void Cpu::HandleInterrupt(const EInterruptType InInterruptType)
 
 uint16_t Cpu::Tick()
 {
+    if (m_bIsHalted)
+    {
+        m_CycleCount++;
+        return 1;
+    }
+
     const bool bIsNMIDelayed = m_bShouldDelayNMI;
     m_bShouldDelayNMI = false;
 
@@ -1053,13 +1060,12 @@ uint8_t Cpu::RTI(const OpCode& InOpCode)
 
 uint8_t Cpu::INV(const OpCode& InOpCode)
 {
-    // nestest in headless mode deliberately runs over into invalid memory when it's done, so we don't want to treat this as an error.
-#if !EMULATOR_RUN_NES_TEST_ROM
-    EMULATOR_LOG_ERROR("Error: Attempted to execute an illegal opcode!");
+    EMULATOR_LOG_ERROR("Error: Attempted to execute an illegal opcode, CPU has been halted!");
 
     EMULATOR_WRITE_TRACE();
     EMULATOR_DEBUG_BREAK();
-#endif
+
+    m_bIsHalted = true;
 
     return InOpCode.CycleCount;
 }

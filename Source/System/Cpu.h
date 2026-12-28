@@ -164,6 +164,7 @@ private:
     uint16_t GetAddressByAddressingMode(const EAddressingMode InAddressingMode, bool* bOutDidCrossPageBoundry = nullptr) const;
 
 private:
+    bool m_bIsHalted = false;
     bool m_bIsNMIPending = false;
     bool m_bShouldDelayNMI = false;
     bool m_bIsDMAStallPending = false;
