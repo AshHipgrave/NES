@@ -11,7 +11,16 @@ void Log::Init()
     auto consoleLogger = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
     auto fileLogger = std::make_shared<spdlog::sinks::basic_file_sink_mt>("Emulator.log", true);
 
-    m_Logger = std::make_shared<spdlog::logger>(spdlog::logger("Emulator", { consoleLogger, fileLogger }));
+    m_Logger = std::make_shared<spdlog::logger>("Emulator", consoleLogger);
+
+    try
+    {
+        m_Logger->sinks().push_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>("Emulator.log", true));
+    }
+    catch (const spdlog::spdlog_ex& InException)
+    {
+        m_Logger->warn("Failed to create log file: {}", InException.what());
+    }
 
     m_Logger->set_pattern("%v");
     m_Logger->flush_on(spdlog::level::err);
