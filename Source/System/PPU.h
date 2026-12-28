@@ -15,6 +15,9 @@ public:
     PPU(Bus* InDataBus);
     ~PPU();
 
+    PPU(PPU&) = delete;
+    PPU& operator=(PPU&) = delete;
+
     void Reset();
 
     void Tick();
