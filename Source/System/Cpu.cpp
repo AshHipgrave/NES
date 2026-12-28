@@ -797,15 +797,17 @@ uint8_t Cpu::JSR(const OpCode& InOpCode)
 {
     const uint16_t returnAddress = (m_Registers.ProgramCounter + InOpCode.Size) - 1;
 
+    const uint8_t targetLow = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
+
     const uint8_t pcLow = Utils::GetLowByte(returnAddress);
     const uint8_t pcHigh = Utils::GetHighByte(returnAddress);
 
     PushStack(pcHigh);
     PushStack(pcLow);
 
-    const uint16_t jumpAddress = GetAddressByAddressingMode(InOpCode.AddressingMode);
+    const uint8_t targetHigh = m_pDataBus->ReadData(returnAddress);
 
-    m_Registers.ProgramCounter = jumpAddress;
+    m_Registers.ProgramCounter = Utils::MakeWord(targetLow, targetHigh);
 
     return InOpCode.CycleCount;
 }
