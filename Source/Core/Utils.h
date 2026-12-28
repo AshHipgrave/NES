@@ -1,8 +1,5 @@
 #pragma once
 
-struct OpCode;
-struct CpuRegisters;
-
 enum class ECpuFlag : uint8_t;
 
 /**
