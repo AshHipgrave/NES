@@ -46,8 +46,9 @@ void PPU::Reset()
     m_LastReadBuffer = 0;
 
     m_Registers.Mask = 0;
-    m_Registers.Scroll = 0;
     m_Registers.Control = 0;
+    m_Registers.FineXScroll = 0;
+    m_Registers.TempVRAMAddress = 0;
 
     m_bEvenOddFlag = false;
     m_bWriteLatchStatus = false;
@@ -112,10 +113,13 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
 
             m_Registers.Control = InData;
 
+            // The 2 low bits select the nametable, which is stored in bits 10 and 11 of the T register
+            m_Registers.TempVRAMAddress = (m_Registers.TempVRAMAddress & 0x73FF) | ((InData & 0x03) << 10);
+
             const bool bIsNMIEnabledAfter = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VBlankNMIEnable);
             const bool bIsInVBlank = m_Registers.IsFlagSet(m_Registers.Status, EPPUStatusFlag::VBlank);
 
-            // NMIEnable was changed from disabled to enabled during VBlank. Doing so should trigger an NMI immediately
+            // NMIEnable was changed from disabled to enabled during VBlank. Doing so should trigger an NMI after the next instruction
             if (bWasNMIEnabledBefore == false && bIsNMIEnabledAfter == true && bIsInVBlank == true)
             {
                 m_pDataBus->NotifyVBlank(true);
@@ -139,32 +143,46 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         }
         case 0x0005:
         {
-            m_Registers.Scroll = InData;
+            if (!m_bWriteLatchStatus)
+            {
+                // First write is for the X: Low 3 bits are the pixel within the tile and the high 5 bits are the tile column
+                m_Registers.FineXScroll = InData & 0x07;
+                m_Registers.TempVRAMAddress = (m_Registers.TempVRAMAddress & 0x7FE0) | (InData >> 3);
+            }
+            else
+            {
+                // Second write is for the Y: Low 3 bits go into bits 12 - 14 and the high 5 bits go into bits 5 - 9
+                m_Registers.TempVRAMAddress = (m_Registers.TempVRAMAddress & 0x0C1F) | ((InData & 0x07) << 12) | ((InData & 0xF8) << 2);
+            }
+
             m_bWriteLatchStatus = !m_bWriteLatchStatus;
 
             break;
         }
         case 0x0006:
         {
-            if (m_bWriteLatchStatus == false)
+            if (!m_bWriteLatchStatus)
             {
-                m_Registers.PPUAddress = (m_Registers.PPUAddress & 0x00FF) | ((InData & 0x3F) << 8);
+                m_Registers.TempVRAMAddress = (m_Registers.TempVRAMAddress & 0x00FF) | ((InData & 0x3F) << 8);
             }
             else
             {
-                m_Registers.PPUAddress = (m_Registers.PPUAddress & 0xFF00) | InData;
+                m_Registers.TempVRAMAddress = (m_Registers.TempVRAMAddress & 0x7F00) | InData;
+
+                // Write is done now, so we promote it to the live address
+                m_Registers.VRAMAddress = m_Registers.TempVRAMAddress;
             }
             m_bWriteLatchStatus = !m_bWriteLatchStatus;
             break;
         }
         case 0x0007:
         {
-            InternalWriteData(InData, m_Registers.PPUAddress);
+            InternalWriteData(InData, m_Registers.VRAMAddress);
 
             const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VRAMIncrement);
             const uint8_t incrementAmount = bIsInVerticalIncrementMode ? 32 : 1;
 
-            m_Registers.PPUAddress += incrementAmount;
+            m_Registers.VRAMAddress = (m_Registers.VRAMAddress + incrementAmount) & 0x7FFF;
 
             break;
         }
@@ -194,12 +212,12 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
         }
         case 0x0007:
         {
-            const uint8_t data = InternalReadData(m_Registers.PPUAddress);
+            const uint8_t data = InternalReadData(m_Registers.VRAMAddress);
 
             const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VRAMIncrement);
             const uint8_t incrementAmount = bIsInVerticalIncrementMode ? 32 : 1;
 
-            m_Registers.PPUAddress += incrementAmount;
+            m_Registers.VRAMAddress = (m_Registers.VRAMAddress + incrementAmount) & 0x7FFF;
 
             return data;
         }

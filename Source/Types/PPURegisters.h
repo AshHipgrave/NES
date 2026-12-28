@@ -1,15 +1,5 @@
 #pragma once
 
-struct PPUAddressRegister
-{
-    uint16_t CoarseXScroll = 0;
-    uint16_t CoarseYScroll = 0;
-
-    uint8_t NametableSelect = 0;
-
-    uint16_t FineYScroll = 0;
-};
-
 /**
  * Represents the memory mapped registers used by the PPU.
  */
@@ -44,29 +34,25 @@ struct PPURegisters
     uint8_t OAMData = 0;
 
     /**
-     * 8-bit register used to change the scroll position.
-     */
-    uint8_t Scroll = 0;
-
-    /**
-     * 16-bit register used to facilitate communication between the CPU and PPU busses.
-     */
-    uint16_t PPUAddress = 0;
-
-    /**
      * 8-bit CPU register that suspends the CPU so it can quickly copy a page of CPU memory to PPU OAM using DMA
      */
     uint8_t OAMDMA = 0;
 
     /**
-     * TODO
+     * Stores the address PPUDATA reads and writes to.
+     * During rendering this is also used to track which is being drawn
      */
-    PPUAddressRegister VRegister;
+    uint16_t VRAMAddress = 0;
 
     /**
-     * TODO
+     * T register, written to by PPUCTRL, PPUSCROLL and PPUADDR before it's copied to the V register
      */
-    PPUAddressRegister TRegister;
+    uint16_t TempVRAMAddress = 0;
+
+    /**
+     * X register to control which pixel column within the tile is being drawn
+     */
+    uint8_t FineXScroll = 0;
 
     /**
      * Returns the current PPUMASK flags
