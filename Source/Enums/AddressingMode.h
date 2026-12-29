@@ -31,7 +31,7 @@ enum class EAddressingMode : uint8_t
     ZeroPage = 3,
 
     /**
-    * The instruction operates on a value within the 'Zero Page' region in RAM (the first 265 bytes), indexed via the X register.
+    * The instruction operates on a value within the 'Zero Page' region in RAM (the first 256 bytes), indexed via the X register.
     * The high bytes of the memory address will therefore always be zero and the low bytes will be populated from the specified constant and added to the contents of the X-register.
     * For example: In source this would be written as "LDA $80,X" if the X register contained "0x0F" then the final memory address would 0x80 + X = 0x80 + 0x0F = 0x008F
     *
@@ -40,7 +40,7 @@ enum class EAddressingMode : uint8_t
     ZeroPageX = 4,
 
     /**
-    * The instruction operates on a value within the 'Zero Page' region in RAM (the first 265 bytes), indexed via the Y register.
+    * The instruction operates on a value within the 'Zero Page' region in RAM (the first 256 bytes), indexed via the Y register.
     * The high bytes of the memory address will therefore always be zero and the low bytes will be populated from the specified constant and added to the contents of the Y-register.
     * For example: In source this would be written as "LDX $80,Y" if the Y register contained "0x0F" then the final memory address would 0x80 + Y = 0x80 + 0x0F = 0x008F
     *

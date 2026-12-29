@@ -16,8 +16,7 @@ struct OpCode
 
     /**
     * The size of this opcode. This value is used to increment the program counter when the opcode executes.
-    * Some opcodes may increment by more than this value (e.g. if they crossed a page boundry).
-    * Jump or branch instructions will set the program counter directly.
+    * Some opcodes may increment by more than this value and jump or branch instructions will set the program counter directly.
     */
     uint8_t Size = 0;
 
