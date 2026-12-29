@@ -23,11 +23,11 @@ Emulator::~Emulator()
     ::SDL_Quit();
 }
 
-void Emulator::Run()
+bool Emulator::Run()
 {
     if (Init() == false)
     {
-        EMULATOR_LOG_FATAL("Failed to initialise emulator. See output for more information.");
+        return false;
     }
 
     m_bIsRunning = true;
@@ -95,6 +95,8 @@ void Emulator::Run()
             Present();
         }
     }
+
+    return true;
 }
 
 void Emulator::Stop()
@@ -123,7 +125,8 @@ bool Emulator::InitSDL()
 {
     if (SDL_Init(SDL_INIT_EVERYTHING) != 0)
     {
-        EMULATOR_LOG_FATAL("Failed to initialise SDL2: {}", SDL_GetError());
+        HandleStartupFailure("Failed to initialise SDL2");
+        return false;
     }
 
     m_pWindow.reset(
@@ -131,7 +134,8 @@ bool Emulator::InitSDL()
 
     if (m_pWindow == nullptr)
     {
-        EMULATOR_LOG_FATAL("Failed to create an SDL2 window: {}", SDL_GetError());
+        HandleStartupFailure("Failed to create an SDL2 window");
+        return false;
     }
 
     m_pRenderer.reset(
@@ -139,7 +143,8 @@ bool Emulator::InitSDL()
 
     if (m_pRenderer == nullptr)
     {
-        EMULATOR_LOG_FATAL("Failed to initialise SDL2 renderer: {}", SDL_GetError());
+        HandleStartupFailure("Failed to initialise SDL2 renderer");
+        return false;
     }
 
     SDL_SetRenderDrawColor(m_pRenderer.get(), 100, 149, 237, 255);
@@ -209,4 +214,13 @@ void Emulator::Draw()
 void Emulator::Present()
 {
     m_pUIManager->Present(m_pRenderer.get());
+}
+
+void Emulator::HandleStartupFailure(const std::string& InMessage)
+{
+    const std::string message = std::format("{}: {}", InMessage, ::SDL_GetError());
+
+    EMULATOR_LOG_ERROR("Emulator start-up failed! {}", message);
+
+    ::SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "SDL2 Error", message.c_str(), nullptr);
 }

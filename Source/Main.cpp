@@ -8,7 +8,6 @@ int main(int argc, char* argv[])
     UNUSED_PARAMETER(argv);
 
     Emulator emulator;
-    emulator.Run();
-
-    return 0;
+    
+    return emulator.Run() ? EXIT_SUCCESS : EXIT_FAILURE;
 }

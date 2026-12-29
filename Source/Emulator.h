@@ -12,7 +12,7 @@ public:
     Emulator();
     ~Emulator();
 
-    void Run();
+    bool Run();
     void Stop();
 
 private:
@@ -25,6 +25,8 @@ private:
     void Clear();
     void Draw();
     void Present();
+
+    void HandleStartupFailure(const std::string& InMessage);
 
 private:
     bool m_bIsRunning = false;
