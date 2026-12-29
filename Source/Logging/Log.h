@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdlib>
+
 #include "Core/Core.h"
 #include "Logging/TraceBuffer.h"
 
@@ -52,4 +54,13 @@ private:
 #define EMULATOR_LOG_INFO(...)  Log::GetInstance().GetLogger()->info(__VA_ARGS__)
 #define EMULATOR_LOG_WARN(...)  Log::GetInstance().GetLogger()->warn(__VA_ARGS__)
 #define EMULATOR_LOG_ERROR(...) Log::GetInstance().GetLogger()->error(__VA_ARGS__)
-#define EMULATOR_LOG_FATAL(...) Log::GetInstance().GetLogger()->critical(__VA_ARGS__); EMULATOR_WRITE_TRACE(); EMULATOR_DEBUG_BREAK(); std::exit(EXIT_FAILURE)
+
+#define EMULATOR_LOG_FATAL(...)                                \
+    do                                                         \
+    {                                                          \
+        Log::GetInstance().GetLogger()->critical(__VA_ARGS__); \
+        EMULATOR_WRITE_TRACE();                                \
+        EMULATOR_DEBUG_BREAK();                                \
+        std::exit(EXIT_FAILURE);                               \
+    }                                                          \
+    while (0)
