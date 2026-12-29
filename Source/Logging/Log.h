@@ -6,6 +6,7 @@
 #include <spdlog/logger.h>
 
 #include "Core/Core.h"
+#include "Logging/TraceBuffer.h"
 
 using LogPtr = std::shared_ptr<spdlog::logger>;
 
