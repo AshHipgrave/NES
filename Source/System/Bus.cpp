@@ -96,6 +96,8 @@ void Bus::NotifyFrameComplete()
 
 void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
 {
+    m_LastBusData = InData;
+
     if (InAddress >= 0x0000 && InAddress <= 0x1FFF)
     {
         m_pMemory->WriteByte(InData, (InAddress & 0x07FF));
@@ -143,6 +145,19 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
 
 uint8_t Bus::ReadData(const uint16_t InAddress)
 {
+    const uint8_t value = ReadDeviceMemory(InAddress);
+
+    // 0x4015 is inside the CPU chip, so reads from this address won't touch the data bus
+    if (InAddress != 0x4015)
+    {
+        m_LastBusData = value;
+    }
+
+    return value;
+}
+
+uint8_t Bus::ReadDeviceMemory(const uint16_t InAddress)
+{
     if (InAddress >= 0x0000 && InAddress <= 0x1FFF)
     {
         return m_pMemory->ReadByte((InAddress & 0x07FF));
@@ -151,13 +166,9 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
     {
         return m_pPPU->ReadData((InAddress & 0x0007));
     }
-    else if (InAddress >= 0x4000 && InAddress <= 0x4013)
+    else if (InAddress >= 0x4000 && InAddress <= 0x4014)
     {
-        return 0xFF;
-    }
-    else if (InAddress == 0x4014)
-    {
-        return 0xFF;
+        return m_LastBusData;
     }
     else if (InAddress == 0x4015)
     {
@@ -165,13 +176,13 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
     }
     else if (InAddress >= 0x4016 && InAddress <= 0x4017)
     {
-        return 0x40;
+        return m_LastBusData & 0xE0;
     }
     else if (InAddress >= 0x4018 && InAddress <= 0x401F)
     {
         EMULATOR_LOG_WARN("Attempting to read from CPU Test Mode memory region (4018 - 401F). This is not allowed!");
 
-        return 0xFF;
+        return m_LastBusData;
     }
     else if (InAddress >= 0x6000 && InAddress <= 0xFFFF)
     {
@@ -180,8 +191,8 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
     else
     {
         EMULATOR_LOG_DEBUG("Ignored read from invalid memory location {:04X}", InAddress);
-        
-        return 0;
+
+        return m_LastBusData;
     }
 }
 

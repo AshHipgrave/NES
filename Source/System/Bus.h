@@ -89,9 +89,20 @@ public:
      */
     void SetCanPerformSingleStep();
 
+    /**
+     * Checks if the NES has completed a single frame or not
+     */
     bool ConsumeFrameComplete();
 
 private:
+    /**
+     * Reads from the memory of which ever device is mapped to the specified address
+     */
+    uint8_t ReadDeviceMemory(const uint16_t InAddress);
+
+private:
+    uint8_t m_LastBusData = 0;
+
     std::unique_ptr<Cpu> m_pCpu;
     std::unique_ptr<PPU> m_pPPU;
     std::unique_ptr<Memory> m_pMemory;
