@@ -250,7 +250,7 @@ void UIManager::DrawCpuStatusOverlay()
         const ImU16 pc = registers.ProgramCounter;
         ImGui::Text("Program Counter: ");
         ImGui::SameLine();
-        ImGui::Text("$04X", pc);
+        ImGui::Text("$%04X", pc);
 
         const ImU8 sp = registers.StackPointer;
         ImGui::Text("Stack Pointer:     ");
