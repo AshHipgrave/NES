@@ -31,6 +31,7 @@ private:
     std::unique_ptr<MemoryEditor> CreateMemoryViewer() const;
 
 private:
+    std::string m_ROMLoadErrorReason;
     bool m_bShowLoadROMFailedDialog = false;
 
     // Toggles

@@ -304,7 +304,7 @@ void UIManager::DrawLoadROMDialog()
         {
             const std::string romFile = ImGuiFileDialog::Instance()->GetFilePathName();
 
-            m_bShowLoadROMFailedDialog = !Bus::Get()->LoadCartridge(romFile);
+            m_bShowLoadROMFailedDialog = !Bus::Get()->LoadCartridge(romFile, m_ROMLoadErrorReason);
         }
 
         ImGuiFileDialog::Instance()->Close();
@@ -328,8 +328,8 @@ void UIManager::DrawROMLoadErrorDialog()
 
     if (ImGui::BeginPopupModal("Error", NULL, ImGuiWindowFlags_AlwaysAutoResize))
     {
-        ImGui::Text("ROM file failed to load!");
-        ImGui::Text("Check it is a valid NES ROM and try again.");
+        ImGui::Text("Failed to load ROM file:");
+        ImGui::TextUnformatted(m_ROMLoadErrorReason.c_str());
         ImGui::Spacing();
 
         if (ImGui::Button("OK", ImVec2(60, 0))) 

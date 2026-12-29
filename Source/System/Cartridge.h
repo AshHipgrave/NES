@@ -10,7 +10,7 @@ public:
     Cartridge();
     ~Cartridge();
 
-    static std::unique_ptr<Cartridge> LoadFromFile(const std::string& InFileName);
+    static std::unique_ptr<Cartridge> LoadFromFile(const std::string& InFileName, std::string& OutError);
 
     uint8_t ReadProgramData(const uint16_t InAddress) const;
     uint8_t ReadCharacterData(const uint16_t InAddress) const;

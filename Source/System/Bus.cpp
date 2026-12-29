@@ -33,12 +33,13 @@ void Bus::InitDevices()
     m_pMemory = std::make_unique<Memory>();
 }
 
-bool Bus::LoadCartridge(const std::string& InFileName)
+bool Bus::LoadCartridge(const std::string& InFileName, std::string& OutError)
 {
-    std::unique_ptr<Cartridge> cartridge = Cartridge::LoadFromFile(InFileName);
+    std::unique_ptr<Cartridge> cartridge = Cartridge::LoadFromFile(InFileName, OutError);
 
     if (cartridge == nullptr)
     {
+        EMULATOR_LOG_ERROR("Failed to load ROM file '{}': {}", InFileName.c_str(), OutError);
         return false;
     }
 

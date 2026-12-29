@@ -13,13 +13,13 @@ Cartridge::~Cartridge()
 
 }
 
-std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName)
+std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName, std::string& OutError)
 {
     std::ifstream romFile(InFileName, std::ios::binary);
 
     if (!romFile)
     {
-        EMULATOR_LOG_ERROR("Failed to load ROM file '{}'", InFileName.c_str());
+        OutError = "The file could not be opened.";
         return nullptr;
     }
 
@@ -29,7 +29,7 @@ std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName
 
     if (!romFile || header[0] != 'N' || header[1] != 'E' || header[2] != 'S' || header[3] != 0x1A)
     {
-        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it does not appear to be a valid NES ROM (missing magic header).", InFileName.c_str());
+        OutError = "It does not appear to be a valid NES ROM (missing magic header).";
         return nullptr;
     }
 
@@ -50,22 +50,23 @@ std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName
     const uint8_t mapperHigh = bHasJunkInHeader ? 0 : (header[7] & 0xF0);
     const uint8_t mapperId = mapperHigh | mapperLow;
 
+    // TODO: Add NES 2.0 support
     if (bIsNES2Header && ((header[8] & 0x0F) != 0 || header[9] != 0))
     {
-        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it contains NES 2.0 features which are not currently supported", InFileName);
+        OutError = "It contains NES 2.0 features which are not supported.";
         return nullptr;
     }
 
     if (programROMSize == 0)
     {
-        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it does not contain any program ROM", InFileName);
+        OutError = "It does not contain any program ROM data";
         return nullptr;
     }
 
     // TODO: Add support for mappers
     if (mapperId != 0)
     {
-        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', it uses mapper {} which is not supported yet", InFileName, mapperId);
+        OutError = std::format("It uses mapper {} which is not supported.", mapperId);
         return nullptr;
     }
 
@@ -106,7 +107,7 @@ std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName
 
     if (!romFile)
     {
-        EMULATOR_LOG_ERROR("Failed to load ROM file '{}', its size does not match the size in the header.", InFileName);
+        OutError = "It's size does not match the stated size in the header";
         return nullptr;
     }
 
