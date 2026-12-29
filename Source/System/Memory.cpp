@@ -33,3 +33,8 @@ void Memory::WriteByte(const uint8_t InData, const uint16_t InAddress)
         EMULATOR_LOG_FATAL("Segmentation fault! Attempting to write outside of memory bounds.");
     }
 }
+
+std::span<const uint8_t> Memory::GetData() const
+{
+    return m_MemoryBuffer;
+}

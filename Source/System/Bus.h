@@ -15,8 +15,6 @@ public:
     Bus();
     ~Bus();
 
-    static Bus* Get();
-
     Cpu* GetCPU() const;
     PPU* GetPPU() const;
     Memory* GetMemory() const;
@@ -111,6 +109,4 @@ private:
     bool m_bCanSingleStep = false;
     bool m_bIsFrameComplete = false;
     bool m_bEnableSingleStepMode = false;
-
-    static Bus* g_pBus;
 };

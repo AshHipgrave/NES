@@ -1,5 +1,6 @@
 #pragma once
 
+class Bus;
 struct MemoryEditor;
 
 struct ErrorDialog
@@ -11,7 +12,7 @@ struct ErrorDialog
 class UIManager
 {
 public:
-    UIManager();
+    explicit UIManager(Bus& InDataBus);
     ~UIManager();
 
     void Init(SDL_Window* InWindow, SDL_Renderer* InRenderer);
@@ -33,12 +34,14 @@ private:
     void DrawCpuStatusOverlay();
     void DrawLoadROMDialog();
 
-    void DrawMemoryView(MemoryEditor& InEditor, const char* InTitle, void* InData, const size_t InDataSize, bool& bOutIsOpen);
+    void DrawMemoryView(MemoryEditor& InEditor, const char* InTitle, const std::span<const uint8_t> InData, bool& bOutIsOpen);
     void DrawErrorDialog();
 
     std::unique_ptr<MemoryEditor> CreateMemoryViewer() const;
 
 private:
+    Bus& m_DataBus;
+
     std::deque<ErrorDialog> m_PendingErrors;
 
     // Toggles

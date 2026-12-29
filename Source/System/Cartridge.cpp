@@ -149,3 +149,18 @@ EMirrorMode Cartridge::GetMirrorMode() const
 {
     return m_MirrorMode;
 }
+
+std::span<const uint8_t> Cartridge::GetProgramROM() const
+{
+    return m_ProgramROM;
+}
+
+std::span<const uint8_t> Cartridge::GetProgramRAM() const
+{
+    return m_ProgramRAM;
+}
+
+std::span<const uint8_t> Cartridge::GetCharacterMemory() const
+{
+    return m_CharacterROM;
+}

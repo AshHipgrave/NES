@@ -18,11 +18,8 @@ struct CpuFault
 
 class Cpu
 {
-    friend class UIManager;
-
 public:
     Cpu(Bus* InDataBus);
-    ~Cpu();
 
     /**
      * Handles a system reset and sets the CPU state accordingly.
@@ -61,7 +58,7 @@ public:
     /**
      * Returns the OpCode struct type of the specified opcode assembly representation 
      */
-    const OpCode& GetOpCode(const uint8_t InAssembly) const;
+    static const OpCode& GetOpCode(const uint8_t InAssembly);
 
     /**
      * Returns and clears the reason the CPU halted. Returns nothing if there is no fault.
@@ -180,15 +177,13 @@ private:
     bool m_bShouldDelayNMI = false;
     bool m_bIsDMAStallPending = false;
 
-    uint64_t m_CycleCount = 0;
-
-    uint8_t m_CurrentOpCode = 0;
-
+    Bus* m_pDataBus;
     CpuRegisters m_Registers;
 
-    Bus* m_pDataBus;
+    uint64_t m_CycleCount = 0;
+    uint8_t m_CurrentOpCode = 0;
 
     std::optional<CpuFault> m_PendingFault;
 
-    std::vector<Instruction> m_InstructionTable;
+    static const std::array<Instruction, 256> k_InstructionTable;
 };

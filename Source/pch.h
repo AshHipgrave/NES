@@ -51,6 +51,7 @@
 #include <charconv>
 #include <optional>
 #include <deque>
+#include <span>
 
 ///
 /// Windows API (used by an ImGui dependency)

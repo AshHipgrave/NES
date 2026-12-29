@@ -20,14 +20,18 @@ public:
 
     EMirrorMode GetMirrorMode() const;
 
+    std::span<const uint8_t> GetProgramROM() const;
+    std::span<const uint8_t> GetProgramRAM() const;
+    std::span<const uint8_t> GetCharacterMemory() const;
+
 private:
     uint8_t m_MapperID = 0;
-    EMirrorMode m_MirrorMode;
+    EMirrorMode m_MirrorMode = {};
 
     bool m_bHasCharacterRAM = false;
 
-    std::vector<uint8_t> m_ProgramROM;
-    std::vector<uint8_t> m_CharacterROM;
+    std::vector<uint8_t> m_ProgramROM = {};
+    std::vector<uint8_t> m_CharacterROM = {};
 
     std::array<uint8_t, 8192> m_ProgramRAM = {};
 };

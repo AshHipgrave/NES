@@ -34,7 +34,8 @@ namespace
     };
 }
 
-UIManager::UIManager()
+UIManager::UIManager(Bus& InDataBus)
+    : m_DataBus(InDataBus)
 {
 #if EMULATOR_DEBUG_BUILD
     m_bShowCpuStatusOverlay = true;
@@ -109,31 +110,30 @@ void UIManager::Draw()
     if (m_bShowLoadROMDialog)
         DrawLoadROMDialog();
 
-    Bus* bus = Bus::Get();
-    bus->SetSingleStepModeEnabled(m_bEnableSingleStepMode);
+    m_DataBus.SetSingleStepModeEnabled(m_bEnableSingleStepMode);
 
     if (m_bShowWorkRAMMemoryViewer)
-        DrawMemoryView(*m_pWorkRAMViewer, "Work RAM", bus->GetMemory()->m_MemoryBuffer, sizeof(Memory::m_MemoryBuffer), m_bShowWorkRAMMemoryViewer);
+        DrawMemoryView(*m_pWorkRAMViewer, "Work RAM", m_DataBus.GetMemory()->GetData(), m_bShowWorkRAMMemoryViewer);
 
-    if (bus->HasCartridgeLoaded())
+    if (m_DataBus.HasCartridgeLoaded())
     {
-        Cartridge* cartridge = bus->GetCartridge();
-        PPU* ppu = bus->GetPPU();
+        Cartridge* cartridge = m_DataBus.GetCartridge();
+        PPU* ppu = m_DataBus.GetPPU();
 
         if (m_bShowProgramROMViewer)
-            DrawMemoryView(*m_pProgramROMViewer, "Program ROM", cartridge->m_ProgramROM.data(), cartridge->m_ProgramROM.size(), m_bShowProgramROMViewer);
+            DrawMemoryView(*m_pProgramROMViewer, "Program ROM", cartridge->GetProgramROM(),m_bShowProgramROMViewer);
 
         if (m_bShowProgramRAMViewer)
-            DrawMemoryView(*m_pProgramRAMViewer, "Program RAM", cartridge->m_ProgramRAM.data(), cartridge->m_ProgramRAM.size(), m_bShowProgramRAMViewer);
+            DrawMemoryView(*m_pProgramRAMViewer, "Program RAM", cartridge->GetProgramRAM(), m_bShowProgramRAMViewer);
 
         if (m_bShowCharacterMemoryViewer)
-            DrawMemoryView(*m_pCharacterMemoryViewer, "Character RAM", cartridge->m_CharacterROM.data(), cartridge->m_CharacterROM.size(), m_bShowCharacterMemoryViewer);
+            DrawMemoryView(*m_pCharacterMemoryViewer, "Character RAM", cartridge->GetCharacterMemory(), m_bShowCharacterMemoryViewer);
 
         if (m_bShowOAMDataMemoryViewer)
-            DrawMemoryView(*m_pOAMDataMemoryViewer, "OAM Data", ppu->m_OAMData.data(), ppu->m_OAMData.size(), m_bShowOAMDataMemoryViewer);
+            DrawMemoryView(*m_pOAMDataMemoryViewer, "OAM Data", ppu->GetOAMData(), m_bShowOAMDataMemoryViewer);
 
         if (m_bShowNametableMemoryViewer)
-            DrawMemoryView(*m_pNametableMemoryViewer, "Nametables", ppu->m_NametableVRAM.data(), ppu->m_NametableVRAM.size(), m_bShowNametableMemoryViewer);
+            DrawMemoryView(*m_pNametableMemoryViewer, "Nametables", ppu->GetNametablesVRAM(), m_bShowNametableMemoryViewer);
     }
 
     if (m_bShowImGuiDemoWindow)
@@ -248,7 +248,7 @@ void UIManager::DrawCpuStatusOverlay()
     {
         const char* format_byte_space = "%02X ";
 
-        const Cpu* cpu = Bus::Get()->GetCPU();
+        const Cpu* cpu = m_DataBus.GetCPU();
         const CpuRegisters registers = cpu->GetRegisters();
 
         const ImU16 pc = registers.ProgramCounter;
@@ -309,7 +309,7 @@ void UIManager::DrawLoadROMDialog()
             const std::string romFile = ImGuiFileDialog::Instance()->GetFilePathName();
             std::string errorMessage;
 
-            const bool bWasSuccessful = Bus::Get()->LoadCartridge(romFile, errorMessage);
+            const bool bWasSuccessful = m_DataBus.LoadCartridge(romFile, errorMessage);
 
             if (!bWasSuccessful)
             {
@@ -322,9 +322,9 @@ void UIManager::DrawLoadROMDialog()
     }
 }
 
-void UIManager::DrawMemoryView(MemoryEditor& InEditor, const char* InTitle, void* InData, const size_t InDataSize, bool& bOutIsOpen)
+void UIManager::DrawMemoryView(MemoryEditor& InEditor, const char* InTitle, const std::span<const uint8_t> InData, bool& bOutIsOpen)
 {
-    InEditor.DrawWindow(InTitle, InData, InDataSize);
+    InEditor.DrawWindow(InTitle, const_cast<uint8_t*>(InData.data()), InData.size());
 
     bOutIsOpen = InEditor.Open;
 }

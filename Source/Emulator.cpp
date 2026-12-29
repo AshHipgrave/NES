@@ -107,7 +107,7 @@ bool Emulator::Init()
     m_pDataBus = std::make_unique<Bus>();
     m_pDataBus->InitDevices();
 
-    m_pUIManager = std::make_unique<UIManager>();
+    m_pUIManager = std::make_unique<UIManager>(*m_pDataBus);
 
     if (InitSDL())
     {

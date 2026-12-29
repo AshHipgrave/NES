@@ -8,23 +8,15 @@
 #include "System/Cartridge.h"
 #include "Enums/InterruptType.h"
 
-Bus* Bus::g_pBus = nullptr;
-
-Bus::~Bus() = default;
-
 Bus::Bus()
     : m_pPPU(nullptr)
     , m_pCpu(nullptr)
     , m_pMemory(nullptr)
     , m_pCartridge(nullptr)
 {
-    g_pBus = this;
 }
 
-Bus* Bus::Get()
-{
-    return g_pBus;
-}
+Bus::~Bus() = default;
 
 void Bus::InitDevices()
 {

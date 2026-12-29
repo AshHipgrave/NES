@@ -9,8 +9,6 @@ enum class EMirrorMode : uint8_t;
 
 class PPU
 {
-    friend class UIManager;
-
 public:
     PPU(Bus* InDataBus);
     ~PPU();
@@ -34,6 +32,9 @@ public:
     uint16_t GetCurrentCycle() const;
 
     uint16_t GetPaletteIndex(const uint16_t InAddress) const;
+
+    std::span<const uint8_t> GetOAMData() const;
+    std::span<const uint8_t> GetNametablesVRAM() const;
 
 private:
     uint8_t InternalReadData(const uint16_t InAddress);

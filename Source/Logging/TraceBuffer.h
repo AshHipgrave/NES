@@ -6,6 +6,7 @@
 #include "Core/Core.h"
 #include "Types/TraceRecord.h"
 
+class Bus;
 struct OpCode;
 struct CpuRegisters;
 
@@ -24,7 +25,7 @@ public:
         return instance;
     }
 
-    void Add(const uint8_t InFetchedOpCode, const OpCode& InOpCode, const CpuRegisters& InRegisterState, const uint64_t InTotalCycles);
+    void Add(const Bus& InDataBus, const uint8_t InFetchedOpCode, const OpCode& InOpCode, const CpuRegisters& InRegisterState, const uint64_t InTotalCycles);
 
     void WriteLatest();
     void WriteToFile(const std::string& InFileName);

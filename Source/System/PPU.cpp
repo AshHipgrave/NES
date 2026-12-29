@@ -278,6 +278,16 @@ uint16_t PPU::GetPaletteIndex(const uint16_t InAddress) const
     return (index & 0x0013) == 0x0010 ? (index & 0x000F) : index;
 }
 
+std::span<const uint8_t> PPU::GetOAMData() const
+{
+    return m_OAMData;
+}
+
+std::span<const uint8_t> PPU::GetNametablesVRAM() const
+{
+    return m_NametableVRAM;
+}
+
 uint8_t PPU::InternalReadData(const uint16_t InAddress)
 {
     const uint16_t address = InAddress & 0x3FFF;

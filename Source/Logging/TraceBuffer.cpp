@@ -118,7 +118,7 @@ void TraceBuffer::AppendRecord(TraceLine& OutLine, const TraceRecord& InRecord)
     constexpr size_t k_AssemblyColumn = 15;
     constexpr size_t k_RegistersColumn = k_AssemblyColumn + 33;
 
-    const OpCode& opcode = Bus::Get()->GetCPU()->GetOpCode(InRecord.OpData[0]);
+    const OpCode& opcode = Cpu::GetOpCode(InRecord.OpData[0]);
 
     OutLine.Hex16(InRecord.ProgramCounter);
     OutLine.Text("  ");
@@ -154,10 +154,9 @@ void TraceBuffer::AppendRecord(TraceLine& OutLine, const TraceRecord& InRecord)
     OutLine.Decimal(InRecord.Cycles);
 }
 
-void TraceBuffer::Add(const uint8_t InFetchedOpCode, const OpCode& InOpCode, const CpuRegisters& InRegisterState, const uint64_t InTotalCycles)
+void TraceBuffer::Add(const Bus& InDataBus, const uint8_t InFetchedOpCode, const OpCode& InOpCode, const CpuRegisters& InRegisterState, const uint64_t InTotalCycles)
 {
-    const Bus* dataBus = Bus::Get();
-    const PPU* ppu = dataBus->GetPPU();
+    const PPU* ppu = InDataBus.GetPPU();
 
     TraceRecord& record = m_Records[m_RecordCount % k_BufferCapacity];
     m_RecordCount++;
@@ -176,7 +175,7 @@ void TraceBuffer::Add(const uint8_t InFetchedOpCode, const OpCode& InOpCode, con
 
     for (uint8_t i = 1; i < InOpCode.Size; i++)
     {
-        record.OpData[i] = dataBus->PeekData(InRegisterState.ProgramCounter + i);
+        record.OpData[i] = InDataBus.PeekData(InRegisterState.ProgramCounter + i);
     }
 
     const uint8_t operand = record.OpData[1];
@@ -213,12 +212,12 @@ void TraceBuffer::Add(const uint8_t InFetchedOpCode, const OpCode& InOpCode, con
         case EAddressingMode::IndirectX:
         {
             record.Pointer = (operand + InRegisterState.X) & 0xFF;
-            record.Address = Utils::MakeWord(dataBus->PeekData(record.Pointer), dataBus->PeekData((record.Pointer + 1) & 0xFF));
+            record.Address = Utils::MakeWord(InDataBus.PeekData(record.Pointer), InDataBus.PeekData((record.Pointer + 1) & 0xFF));
             break;
         }
         case EAddressingMode::IndirectY:
         {
-            record.Pointer = Utils::MakeWord(dataBus->PeekData(operand), dataBus->PeekData((operand + 1) & 0xFF));
+            record.Pointer = Utils::MakeWord(InDataBus.PeekData(operand), InDataBus.PeekData((operand + 1) & 0xFF));
             record.Address = record.Pointer + InRegisterState.Y;
             break;
         }
@@ -242,12 +241,12 @@ void TraceBuffer::Add(const uint8_t InFetchedOpCode, const OpCode& InOpCode, con
             // The 6502 doesn't carry into the high byte here, so a pointer at $xxFF wraps to the start of its page
             const uint16_t highByteAddress = (operandAddress & 0xFF) == 0xFF ? (operandAddress & 0xFF00) : (operandAddress + 1);
 
-            record.Address = Utils::MakeWord(dataBus->PeekData(operandAddress), dataBus->PeekData(highByteAddress));
+            record.Address = Utils::MakeWord(InDataBus.PeekData(operandAddress), InDataBus.PeekData(highByteAddress));
             return;
         }
     }
 
-    record.MemoryValue = dataBus->PeekData(record.Address);
+    record.MemoryValue = InDataBus.PeekData(record.Address);
 }
 
 void TraceBuffer::WriteLatest()
