@@ -246,7 +246,7 @@ uint8_t PPU::PeekData(const uint16_t InAddress) const
         }
         case 0x0007:
         {
-            const uint16_t address = m_Registers.VRAMAddress & 0x3FFFF;
+            const uint16_t address = m_Registers.VRAMAddress & 0x3FFF;
 
             if (address >= 0x3F00)
             {
