@@ -106,7 +106,9 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     }
     else if ((InAddress >= 0x4000 && InAddress <= 0x4013) || InAddress == 0x4015 || InAddress == 0x4017)
     {
-        EMULATOR_LOG_DEBUG("Attempting to write to APU registers. This has not been implemented yet!");
+        // TODO: Add APU support
+        
+        //EMULATOR_LOG_DEBUG("Attempting to write to APU registers. This has not been implemented yet!");
     }
     else if (InAddress == 0x4014)
     {
@@ -121,7 +123,9 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     }
     else if (InAddress >= 0x4016 && InAddress <= 0x4017)
     {
-        EMULATOR_LOG_DEBUG("Attempting to write to I/O registers. This has not been implemented yet!");
+        // TODO: Add IO support
+        
+        //EMULATOR_LOG_DEBUG("Attempting to write to I/O registers. This has not been implemented yet!");
     }
     else if (InAddress >= 0x4018 && InAddress <= 0x401F)
     {
