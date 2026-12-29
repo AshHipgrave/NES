@@ -138,7 +138,7 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     }
     else
     {
-        EMULATOR_LOG_DEBUG("Ignored write to invalid memory location");
+        EMULATOR_LOG_DEBUG("Ignored write to invalid memory location {:04X}", InAddress);
     }
 }
 
@@ -180,7 +180,7 @@ uint8_t Bus::ReadData(const uint16_t InAddress)
     }
     else
     {
-        EMULATOR_LOG_DEBUG("Ignored read from invalid memory location");
+        EMULATOR_LOG_DEBUG("Ignored read from invalid memory location {:04X}", InAddress);
         
         return 0;
     }
