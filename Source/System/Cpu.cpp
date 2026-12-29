@@ -56,6 +56,8 @@ void Cpu::Reset()
 {
     m_bIsHalted = false;
     m_bIsNMIPending = false;
+    m_bShouldDelayNMI = false;
+    m_bIsDMAStallPending = false;
 
     m_Registers.ResetFlags();
 
