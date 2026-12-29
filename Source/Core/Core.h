@@ -39,7 +39,7 @@
 #if EMULATOR_DEBUG_BUILD
     #if COMPILER_MSVC
         // __nop() is used to work around a VS bug where it can mistakenly skip over a breakpoint when single-stepping through code
-        #define EMULATOR_DEBUG_BREAK() (__nop(), __debugbreak())
+        #define EMULATOR_DEBUG_BREAK() (::IsDebuggerPresent() ? (__nop(), __debugbreak()) : (void)0)
     #elif COMPILER_CLANG || COMPILER_GCC
         #define EMULATOR_DEBUG_BREAK() asm("int $3")
     #endif

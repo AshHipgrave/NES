@@ -2,6 +2,12 @@
 
 struct MemoryEditor;
 
+struct ErrorDialog
+{
+    std::string Title;
+    std::string Message;
+};
+
 class UIManager
 {
 public:
@@ -18,6 +24,8 @@ public:
     void Draw();
     void Present(SDL_Renderer* InRenderer);
 
+    void RequestErrorDialog(std::string InMessageTitle, std::string InMessageText);
+
 private:
     void DrawLogMenu();
     void DrawMainMenu();
@@ -26,13 +34,12 @@ private:
     void DrawLoadROMDialog();
 
     void DrawMemoryView(MemoryEditor& InEditor, const char* InTitle, void* InData, const size_t InDataSize, bool& bOutIsOpen);
-    void DrawROMLoadErrorDialog();
+    void DrawErrorDialog();
 
     std::unique_ptr<MemoryEditor> CreateMemoryViewer() const;
 
 private:
-    std::string m_ROMLoadErrorReason;
-    bool m_bShowLoadROMFailedDialog = false;
+    std::deque<ErrorDialog> m_PendingErrors;
 
     // Toggles
     bool m_bShowLoadROMDialog = false;

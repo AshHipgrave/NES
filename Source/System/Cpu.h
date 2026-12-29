@@ -10,6 +10,12 @@ struct CpuRegisters;
 enum class EInterruptType : uint8_t;
 enum class EAddressingMode : uint8_t;
 
+struct CpuFault
+{
+    uint8_t  OpCode  = 0;
+    uint16_t Address = 0;
+};
+
 class Cpu
 {
     friend class UIManager;
@@ -56,6 +62,11 @@ public:
      * Returns the OpCode struct type of the specified opcode assembly representation 
      */
     const OpCode& GetOpCode(const uint8_t InAssembly) const;
+
+    /**
+     * Returns and clears the reason the CPU halted. Returns nothing if there is no fault.
+     */
+    std::optional<CpuFault> ConsumeFault();
 
 private:
     /**
@@ -171,9 +182,13 @@ private:
 
     uint64_t m_CycleCount = 0;
 
+    uint8_t m_CurrentOpCode = 0;
+
     CpuRegisters m_Registers;
 
     Bus* m_pDataBus;
+
+    std::optional<CpuFault> m_PendingFault;
 
     std::vector<Instruction> m_InstructionTable;
 };

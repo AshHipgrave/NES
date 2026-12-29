@@ -49,6 +49,8 @@
 #include <unordered_map>
 #include <format>
 #include <charconv>
+#include <optional>
+#include <deque>
 
 ///
 /// Windows API (used by an ImGui dependency)

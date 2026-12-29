@@ -20,6 +20,7 @@ private:
     bool InitSDL();
 
     void HandleEvents();
+    void HandleCpuFault();
 
     void Clear();
     void Draw();

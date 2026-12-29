@@ -153,6 +153,8 @@ uint16_t Cpu::Tick()
     const uint8_t opcode = m_pDataBus->ReadData(m_Registers.ProgramCounter);
     const Instruction& instruction = m_InstructionTable[opcode];
 
+    m_CurrentOpCode = opcode;
+
 #if EMULATOR_DEBUG_BUILD
     TraceBuffer::GetInstance().Add(opcode, instruction.Code, m_Registers, m_CycleCount);
 
@@ -187,6 +189,11 @@ const OpCode& Cpu::GetOpCode(const uint8_t InAssembly) const
     assert(InAssembly < m_InstructionTable.size());
 
     return m_InstructionTable[InAssembly].Code;
+}
+
+std::optional<CpuFault> Cpu::ConsumeFault()
+{
+    return std::exchange(m_PendingFault, std::nullopt);
 }
 
 void Cpu::PushStack(const uint8_t InValue)
@@ -1064,14 +1071,12 @@ uint8_t Cpu::RTI(const OpCode& InOpCode)
 
 uint8_t Cpu::INV(const OpCode& InOpCode)
 {
-#if !EMULATOR_RUN_NES_TEST_ROM
-    const uint16_t programCounter = m_Registers.ProgramCounter;
+    m_PendingFault = CpuFault{ m_CurrentOpCode, m_Registers.ProgramCounter };
 
-    EMULATOR_LOG_ERROR("Error: Attempted to execute an illegal opcode {:02X} at {:04X}. The CPU has been halted!", m_pDataBus->PeekData(programCounter), programCounter);
+    EMULATOR_LOG_ERROR("Error: Attempted to execute an illegal opcode {:02X} at {:04X}. The CPU has been halted!", m_CurrentOpCode, m_Registers.ProgramCounter);
 
     EMULATOR_WRITE_TRACE();
     EMULATOR_DEBUG_BREAK();
-#endif
 
     m_bIsHalted = true;
 

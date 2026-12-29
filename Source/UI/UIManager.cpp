@@ -139,8 +139,7 @@ void UIManager::Draw()
     if (m_bShowImGuiDemoWindow)
         ImGui::ShowDemoWindow(&m_bShowImGuiDemoWindow);
 
-    if (m_bShowLoadROMFailedDialog)
-        DrawROMLoadErrorDialog();
+    DrawErrorDialog();
 }
 
 void UIManager::Present(SDL_Renderer* InRenderer)
@@ -148,6 +147,11 @@ void UIManager::Present(SDL_Renderer* InRenderer)
     ImGui::Render();
     ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), InRenderer);
     SDL_RenderPresent(InRenderer);
+}
+
+void UIManager::RequestErrorDialog(std::string InMessageTitle, std::string InMessageText)
+{
+    m_PendingErrors.push_back({ std::move(InMessageTitle), std::move(InMessageText) });
 }
 
 void UIManager::DrawLogMenu()
@@ -303,8 +307,14 @@ void UIManager::DrawLoadROMDialog()
         if (ImGuiFileDialog::Instance()->IsOk())
         {
             const std::string romFile = ImGuiFileDialog::Instance()->GetFilePathName();
+            std::string errorMessage;
 
-            m_bShowLoadROMFailedDialog = !Bus::Get()->LoadCartridge(romFile, m_ROMLoadErrorReason);
+            const bool bWasSuccessful = Bus::Get()->LoadCartridge(romFile, errorMessage);
+
+            if (!bWasSuccessful)
+            {
+                RequestErrorDialog("ROM Load Failed", std::format("Failed to load ROM file:\n{}", errorMessage));
+            }
         }
 
         ImGuiFileDialog::Instance()->Close();
@@ -319,24 +329,31 @@ void UIManager::DrawMemoryView(MemoryEditor& InEditor, const char* InTitle, void
     bOutIsOpen = InEditor.Open;
 }
 
-void UIManager::DrawROMLoadErrorDialog()
+void UIManager::DrawErrorDialog()
 {
-    ImGui::OpenPopup("Error");
+    if (m_PendingErrors.empty())
+    {
+        return;
+    }
+
+    const std::string& title = m_PendingErrors.front().Title;
+    const std::string& message = m_PendingErrors.front().Message;
+
+    ImGui::OpenPopup(title.c_str());
 
     ImVec2 center = ImGui::GetMainViewport()->GetCenter();
     ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 
-    if (ImGui::BeginPopupModal("Error", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+    if (ImGui::BeginPopupModal(title.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize))
     {
-        ImGui::Text("Failed to load ROM file:");
-        ImGui::TextUnformatted(m_ROMLoadErrorReason.c_str());
+        ImGui::TextUnformatted(message.c_str());
         ImGui::Spacing();
 
-        if (ImGui::Button("OK", ImVec2(60, 0))) 
+        if (ImGui::Button("OK", ImVec2(60, 0)))
         {
             ImGui::CloseCurrentPopup();
 
-            m_bShowLoadROMFailedDialog = false;
+            m_PendingErrors.pop_front();
         }
 
         ImGui::EndPopup();

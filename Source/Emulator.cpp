@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Emulator.h"
 #include "System/Bus.h"
+#include "System/Cpu.h"
 #include "Logging/Log.h"
 #include "UI/UIManager.h"
 #include "Logging/TraceBuffer.h"
@@ -86,6 +87,8 @@ void Emulator::Run()
                     }
                 }
             }
+
+            HandleCpuFault();
 
             Clear();
             Draw();
@@ -180,6 +183,14 @@ void Emulator::HandleEvents()
                 break;
             }
         }
+    }
+}
+
+void Emulator::HandleCpuFault()
+{
+    if (const std::optional<CpuFault> fault = m_pDataBus->GetCPU()->ConsumeFault())
+    {
+        m_pUIManager->RequestErrorDialog("Illegal Instruction", std::format("Program attempted to run an unsupported opcode 0x{:02X} at address 0x{:04X}.\nThe CPU has been halted.", fault->OpCode, fault->Address));    
     }
 }
 
