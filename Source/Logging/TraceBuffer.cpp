@@ -272,9 +272,16 @@ void TraceBuffer::WriteToFile(const std::string& InFileName)
 
     std::ofstream file(InFileName);
 
-    const size_t oldest = m_RecordCount > k_BufferCapacity ? m_RecordCount - k_BufferCapacity : 0;
+    if (!file)
+    {
+        EMULATOR_LOG_ERROR("Failed to write instruction trace. The log file {} could not be created", InFileName);
+        return;
+    }
 
-    for (size_t i = oldest; i < m_RecordCount; i++)
+    constexpr size_t k_MaxLines = 50000;
+    const size_t lineCount = std::min({ m_RecordCount, k_BufferCapacity, k_MaxLines });
+
+    for (size_t i = m_RecordCount - lineCount; i < m_RecordCount; i++)
     {
         TraceLine line;
         AppendRecord(line, m_Records[i % k_BufferCapacity]);
