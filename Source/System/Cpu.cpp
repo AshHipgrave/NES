@@ -1065,7 +1065,9 @@ uint8_t Cpu::RTI(const OpCode& InOpCode)
 uint8_t Cpu::INV(const OpCode& InOpCode)
 {
 #if !EMULATOR_RUN_NES_TEST_ROM
-    EMULATOR_LOG_ERROR("Error: Attempted to execute an illegal opcode, CPU has been halted!");
+    const uint16_t programCounter = m_Registers.ProgramCounter;
+
+    EMULATOR_LOG_ERROR("Error: Attempted to execute an illegal opcode {:02X} at {:04X}. The CPU has been halted!", m_pDataBus->PeekData(programCounter), programCounter);
 
     EMULATOR_WRITE_TRACE();
     EMULATOR_DEBUG_BREAK();
