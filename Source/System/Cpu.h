@@ -4,7 +4,6 @@
 #include <array>
 #include <optional>
 
-#include "Types/OpCodes.h"
 #include "Types/CpuRegisters.h"
 
 class Bus;
