@@ -233,6 +233,34 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
     return m_OpenBus;
 }
 
+uint8_t PPU::PeekData(const uint16_t InAddress) const
+{
+    switch (InAddress)
+    {
+        case 0x0002:
+        {
+            return (m_Registers.GetStatusFlags() & 0xE0) | (m_OpenBus & 0x1F);
+        }
+        case 0x0004:
+        {
+            return m_OAMData[m_Registers.OAMAddress];
+        }
+        case 0x0007:
+        {
+            const uint16_t address = m_Registers.VRAMAddress & 0x3FFFF;
+
+            if (address >= 0x3F00)
+            {
+                return (m_OpenBus & 0xC0) | m_PaletteTable[GetPaletteIndex(address)];
+            }
+
+            return m_LastReadBuffer;
+        }
+    }
+
+    return m_OpenBus;
+}
+
 int16_t PPU::GetCurrentScanLine() const
 {
     return m_ScanLine;

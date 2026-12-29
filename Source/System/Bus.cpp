@@ -191,11 +191,19 @@ uint8_t Bus::PeekData(const uint16_t InAddress) const
     {
         return m_pMemory->ReadByte(InAddress & 0x07FF);
     }
+    else if (InAddress <= 0x3FFF)
+    {
+        return m_pPPU->PeekData(InAddress & 0x007);
+    }
     else if (InAddress >= 0x6000)
     {
         return m_pCartridge->ReadProgramData(InAddress);
     }
 
+    // Disabled for now as this will be spammy, once the below is implemented this can be restored
+    //EMULATOR_LOG_WARN("Attempting to peek address {:04X} which corresponds to an unsupported feature", InAddress);
+
+    // TODO: Read APU, IO, mapper etc addressess when implemented
     return 0xFF;
 }
 
