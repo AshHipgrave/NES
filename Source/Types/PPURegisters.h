@@ -1,5 +1,10 @@
 #pragma once
 
+#include <bitset>
+#include <cstdint>
+
+#include "Enums/PPUFlags.h"
+
 /**
  * Represents the memory mapped registers used by the PPU.
  */
@@ -72,18 +77,15 @@ struct PPURegisters
     /**
      * Tests if the specified flag is set for the provided register.
      */
-    template<typename FlagEnum>
-    bool IsFlagSet(const std::bitset<8> InRegister, const FlagEnum InFlag)
-    {
-        return InRegister.test(std::size_t(InFlag));
-    }
+    bool IsFlagSet(const EPPUMaskFlags InFlag)    const { return Mask.test(std::size_t(InFlag));    }
+    bool IsFlagSet(const EPPUStatusFlag InFlag)   const { return Status.test(std::size_t(InFlag));  }
+    bool IsFlagSet(const EPPUControlFlags InFlag) const { return Control.test(std::size_t(InFlag)); }
 
     /**
      * Sets or clears the specified flag is set for the provided register.
      */
-    template<typename FlagEnum>
-    void SetFlag(std::bitset<8>& InOutRegister, const FlagEnum InFlag, const bool bInShouldSet)
-    {
-        InOutRegister.set(std::size_t(InFlag), bInShouldSet);
+    void SetFlag(const EPPUStatusFlag InFlag, const bool bInShouldSet) 
+    { 
+        Status.set(std::size_t(InFlag), bInShouldSet); 
     }
 };

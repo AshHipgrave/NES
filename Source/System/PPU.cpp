@@ -28,8 +28,8 @@ PPU::PPU(Bus* InDataBus)
 
     m_Registers = PPURegisters();
 
-    m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::VBlank, true);
-    m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::SpriteOverflow, true);
+    m_Registers.SetFlag(EPPUStatusFlag::VBlank, true);
+    m_Registers.SetFlag(EPPUStatusFlag::SpriteOverflow, true);
 
     m_bEvenOddFlag = false;
     m_bWriteLatchStatus = false;
@@ -61,9 +61,9 @@ void PPU::Tick()
 
     if (m_ScanLine == 241 && m_CurrentCycle == 1)
     {
-        m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::VBlank, true);
+        m_Registers.SetFlag(EPPUStatusFlag::VBlank, true);
 
-        if (m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VBlankNMIEnable))
+        if (m_Registers.IsFlagSet(EPPUControlFlags::VBlankNMIEnable))
         {
             m_pDataBus->NotifyVBlank();
         }
@@ -112,15 +112,15 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
     {
         case 0x0000:
         {
-            const bool bWasNMIEnabledBefore = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VBlankNMIEnable);
+            const bool bWasNMIEnabledBefore = m_Registers.IsFlagSet(EPPUControlFlags::VBlankNMIEnable);
 
             m_Registers.Control = InData;
 
             // The 2 low bits select the nametable, which is stored in bits 10 and 11 of the T register
             m_Registers.TempVRAMAddress = (m_Registers.TempVRAMAddress & 0x73FF) | ((InData & 0x03) << 10);
 
-            const bool bIsNMIEnabledAfter = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VBlankNMIEnable);
-            const bool bIsInVBlank = m_Registers.IsFlagSet(m_Registers.Status, EPPUStatusFlag::VBlank);
+            const bool bIsNMIEnabledAfter = m_Registers.IsFlagSet(EPPUControlFlags::VBlankNMIEnable);
+            const bool bIsInVBlank = m_Registers.IsFlagSet(EPPUStatusFlag::VBlank);
 
             // NMIEnable was changed from disabled to enabled during VBlank. Doing so should trigger an NMI after the next instruction
             if (bWasNMIEnabledBefore == false && bIsNMIEnabledAfter == true && bIsInVBlank == true)
@@ -182,7 +182,7 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         {
             InternalWriteData(InData, m_Registers.VRAMAddress);
 
-            const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VRAMIncrement);
+            const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(EPPUControlFlags::VRAMIncrement);
             const uint8_t incrementAmount = bIsInVerticalIncrementMode ? 32 : 1;
 
             m_Registers.VRAMAddress = (m_Registers.VRAMAddress + incrementAmount) & 0x7FFF;
@@ -204,7 +204,7 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
         {
             m_OpenBus = (m_Registers.GetStatusFlags() & 0xE0) | (m_OpenBus & 0x1F);
 
-            m_Registers.SetFlag(m_Registers.Status, EPPUStatusFlag::VBlank, false);
+            m_Registers.SetFlag(EPPUStatusFlag::VBlank, false);
             m_bWriteLatchStatus = false;
 
             return m_OpenBus;
@@ -219,7 +219,7 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
         {
             m_OpenBus = InternalReadData(m_Registers.VRAMAddress);
 
-            const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(m_Registers.Control, EPPUControlFlags::VRAMIncrement);
+            const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(EPPUControlFlags::VRAMIncrement);
             const uint8_t incrementAmount = bIsInVerticalIncrementMode ? 32 : 1;
 
             m_Registers.VRAMAddress = (m_Registers.VRAMAddress + incrementAmount) & 0x7FFF;
