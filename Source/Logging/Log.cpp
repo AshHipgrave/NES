@@ -9,7 +9,6 @@ Log::Log()
 void Log::Init()
 {
     auto consoleLogger = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
-    auto fileLogger = std::make_shared<spdlog::sinks::basic_file_sink_mt>("Emulator.log", true);
 
     m_Logger = std::make_shared<spdlog::logger>("Emulator", consoleLogger);
 
