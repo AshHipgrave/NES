@@ -46,7 +46,8 @@ void Emulator::Run()
 
         previousTime = timeNow;
 
-        pendingTime = std::min(pendingTime + elapsedTime, 0.1);
+        // Never try to catch up by more than two frames (e.g. if we were paused by a breakpoint)
+        pendingTime = std::min(pendingTime + elapsedTime, 2.0 * k_SecondsPerFrame);
 
         // Re-check because 'HandleEvents' can set this to false.
         if (m_bIsRunning)
@@ -80,7 +81,7 @@ void Emulator::Run()
 
                         if (static_cast<double>(timeSpent) / ::SDL_GetPerformanceFrequency() > k_SecondsPerFrame)
                         {
-                            pendingTime = 0.0;
+                            pendingTime = std::fmod(pendingTime, k_SecondsPerFrame);
                         }
                     }
                 }
