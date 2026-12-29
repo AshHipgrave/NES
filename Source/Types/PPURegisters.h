@@ -34,16 +34,6 @@ struct PPURegisters
     uint8_t OAMAddress = 0;
 
     /**
-     * 8-bit register used for writing OAM (Object Attribute Memory) to.
-     */
-    uint8_t OAMData = 0;
-
-    /**
-     * 8-bit CPU register that suspends the CPU so it can quickly copy a page of CPU memory to PPU OAM using DMA
-     */
-    uint8_t OAMDMA = 0;
-
-    /**
      * Stores the address PPUDATA reads and writes to.
      * During rendering this is also used to track which is being drawn
      */
