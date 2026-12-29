@@ -1,11 +1,16 @@
 #pragma once
 
+#include <cstdint>
+#include <array>
+#include <memory>
+#include <span>
+#include <string>
+#include <vector>
+
 enum class EMirrorMode : uint8_t;
 
 class Cartridge
 {
-    friend class UIManager;
-
 public:
     Cartridge();
     ~Cartridge();

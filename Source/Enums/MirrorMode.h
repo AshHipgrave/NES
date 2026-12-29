@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 /**
  * Represents the different nametable mirror modes the NES' PPU can use
  */

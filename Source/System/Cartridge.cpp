@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "System/Cartridge.h"
 #include "Enums/MirrorMode.h"
-#include "Logging/Log.h"
 
 Cartridge::Cartridge()
 {

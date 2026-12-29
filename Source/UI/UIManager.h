@@ -1,5 +1,15 @@
 #pragma once
 
+#include <cstdint>
+#include <deque>
+#include <memory>
+#include <span>
+#include <string>
+
+struct SDL_Window;
+struct SDL_Renderer;
+union SDL_Event;
+
 class Bus;
 struct MemoryEditor;
 

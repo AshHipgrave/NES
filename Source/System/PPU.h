@@ -1,5 +1,9 @@
 #pragma once
 
+#include <cstdint>
+#include <array>
+#include <span>
+
 #include "Types/PPURegisters.h"
 
 class Bus;
@@ -10,7 +14,7 @@ enum class EMirrorMode : uint8_t;
 class PPU
 {
 public:
-    PPU(Bus* InDataBus);
+    explicit PPU(Bus& InDataBus);
     ~PPU();
 
     PPU(PPU&) = delete;
@@ -57,7 +61,7 @@ private:
     std::array<uint8_t, 4096> m_NametableVRAM;
     std::array<uint8_t*, 4> m_pNametablePointers;
 
-    Bus* m_pDataBus = nullptr;
+    Bus& m_DataBus;
     Cartridge* m_pCartridge = nullptr;
 
     // On the NES this would be an internal 1-bit 'W Register' which is used to track if the scroll register is writing X-scroll bits or Y-scroll bits.

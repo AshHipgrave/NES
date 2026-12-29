@@ -6,11 +6,21 @@
 #include "UI/UIManager.h"
 #include "Logging/TraceBuffer.h"
 
+#include <SDL.h>
+
+void SDLDeleter::operator()(SDL_Window* InWindow) const
+{
+    ::SDL_DestroyWindow(InWindow);
+}
+
+void SDLDeleter::operator()(SDL_Renderer* InRenderer) const
+{
+    ::SDL_DestroyRenderer(InRenderer);
+}
+
 Emulator::Emulator()
     : m_pDataBus(nullptr)
     , m_pUIManager(nullptr)
-    , m_pWindow(nullptr, SDL_DestroyWindow)
-    , m_pRenderer(nullptr, SDL_DestroyRenderer)
 {
 }
 

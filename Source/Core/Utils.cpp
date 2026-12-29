@@ -1,10 +1,7 @@
 #include "pch.h"
-#include "Core/Core.h"
 #include "Core/Utils.h"
 #include "Logging/Log.h"
 #include "Enums/CpuFlags.h"
-#include "Types/CpuRegisters.h"
-#include "Enums/AddressingMode.h"
 
 uint8_t Utils::GetHighByte(const uint16_t InValue)
 {

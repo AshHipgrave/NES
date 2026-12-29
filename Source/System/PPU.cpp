@@ -2,14 +2,13 @@
 #include "System/PPU.h"
 #include "Core/Core.h"
 #include "System/Bus.h"
-#include "Core/Utils.h"
 #include "Logging/Log.h"
 #include "Enums/PPUFlags.h"
 #include "Enums/MirrorMode.h"
 #include "System/Cartridge.h"
 
-PPU::PPU(Bus* InDataBus)
-    : m_pDataBus(InDataBus)
+PPU::PPU(Bus& InDataBus)
+    : m_DataBus(InDataBus)
 {
     m_OpenBus = 0;
     m_ScanLine = 0;
@@ -65,7 +64,7 @@ void PPU::Tick()
 
         if (m_Registers.IsFlagSet(EPPUControlFlags::VBlankNMIEnable))
         {
-            m_pDataBus->NotifyVBlank();
+            m_DataBus.NotifyVBlank();
         }
     }
     else if (m_ScanLine == 261 && m_CurrentCycle == 1)
@@ -85,7 +84,7 @@ void PPU::Tick()
             m_ScanLine = 0;
             m_bEvenOddFlag = !m_bEvenOddFlag;
 
-            m_pDataBus->NotifyFrameComplete();
+            m_DataBus.NotifyFrameComplete();
         }
     }
 }
@@ -125,7 +124,7 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
             // NMIEnable was changed from disabled to enabled during VBlank. Doing so should trigger an NMI after the next instruction
             if (bWasNMIEnabledBefore == false && bIsNMIEnabledAfter == true && bIsInVBlank == true)
             {
-                m_pDataBus->NotifyVBlank(true);
+                m_DataBus.NotifyVBlank(true);
             }
             break;
         }

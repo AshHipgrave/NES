@@ -14,6 +14,8 @@
 #include "ImGui/imgui_memory_editor.h"
 #include "ImGui/ImGuiFileDialog.h"
 
+#include <SDL.h>
+
 namespace
 {
     struct LogLevelOption

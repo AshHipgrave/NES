@@ -3,15 +3,6 @@
 #include "Core/Core.h"
 #include "Logging/Log.h"
 
-Memory::Memory()
-{
-    for (uint16_t i = 0; i < k_MaxMemory; i++)
-    {
-        // TODO: The NES doesn't zero-initialise RAM and leaves it containing random/junk data:
-        m_MemoryBuffer[i] = 0;
-    }
-}
-
 uint8_t Memory::ReadByte(const uint16_t InAddress) const
 {
     if (InAddress >= 0 && InAddress < k_MaxMemory)

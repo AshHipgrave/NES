@@ -31,8 +31,8 @@ const std::array<Instruction, 256> Cpu::k_InstructionTable =
     { BEQ_Relative,  &Cpu::BEQ },{ SBC_IndirectY, &Cpu::SBC },{ OP_NotImplemented, &Cpu::INV },{ ISB_IndirectY,     &Cpu::ISB },{ NOP_ZeroPageX, &Cpu::NOP },{ SBC_ZeroPageX, &Cpu::SBC },{ INC_ZeroPageX, &Cpu::INC },{ ISB_ZeroPageX, &Cpu::ISB },{ SED_Implied, &Cpu::SED },{ SBC_AbsoluteY, &Cpu::SBC },{ UNOP_Implied,    &Cpu::NOP },{ ISB_AbsoluteY,     &Cpu::ISB },{ NOP_AbsoluteX, &Cpu::NOP },{ SBC_AbsoluteX, &Cpu::SBC },{ INC_AbsoluteX,     &Cpu::INC },{ ISB_AbsoluteX,     &Cpu::ISB }
 }};
 
-Cpu::Cpu(Bus* InDataBus)
-    : m_pDataBus(InDataBus)
+Cpu::Cpu(Bus& InDataBus)
+    : m_DataBus(InDataBus)
 {
     m_Registers = CpuRegisters();
 
@@ -58,8 +58,8 @@ void Cpu::Reset()
     m_Registers.StackPointer = 0xFD;
 
 #if !EMULATOR_RUN_NES_TEST_ROM
-    const uint8_t newLow = m_pDataBus->ReadData(0xFFFC);
-    const uint8_t newHigh = m_pDataBus->ReadData(0xFFFD);
+    const uint8_t newLow = m_DataBus.ReadData(0xFFFC);
+    const uint8_t newHigh = m_DataBus.ReadData(0xFFFD);
 
     m_Registers.ProgramCounter = Utils::MakeWord(newLow, newHigh);
 #else
@@ -109,15 +109,15 @@ void Cpu::HandleInterrupt(const EInterruptType InInterruptType)
 
     if (InInterruptType == EInterruptType::NMI)
     {
-        const uint8_t newLow = m_pDataBus->ReadData(0xFFFA);
-        const uint8_t newHigh = m_pDataBus->ReadData(0xFFFB);
+        const uint8_t newLow = m_DataBus.ReadData(0xFFFA);
+        const uint8_t newHigh = m_DataBus.ReadData(0xFFFB);
 
         m_Registers.ProgramCounter = Utils::MakeWord(newLow, newHigh);
     }
     else
     {
-        const uint8_t newLow = m_pDataBus->ReadData(0xFFFE);
-        const uint8_t newHigh = m_pDataBus->ReadData(0xFFFF);
+        const uint8_t newLow = m_DataBus.ReadData(0xFFFE);
+        const uint8_t newHigh = m_DataBus.ReadData(0xFFFF);
 
         m_Registers.ProgramCounter = Utils::MakeWord(newLow, newHigh);
     }
@@ -144,13 +144,13 @@ uint16_t Cpu::Tick()
         return 7;
     }
 
-    const uint8_t opcode = m_pDataBus->ReadData(m_Registers.ProgramCounter);
+    const uint8_t opcode = m_DataBus.ReadData(m_Registers.ProgramCounter);
     const Instruction& instruction = k_InstructionTable[opcode];
 
     m_CurrentOpCode = opcode;
 
 #if EMULATOR_DEBUG_BUILD
-    TraceBuffer::GetInstance().Add(*m_pDataBus, opcode, instruction.Code, m_Registers, m_CycleCount);
+    TraceBuffer::GetInstance().Add(m_DataBus, opcode, instruction.Code, m_Registers, m_CycleCount);
 
     if (Utils::IsInstructionLoggingEnabled())
     {
@@ -192,7 +192,7 @@ std::optional<CpuFault> Cpu::ConsumeFault()
 
 void Cpu::PushStack(const uint8_t InValue)
 {
-    m_pDataBus->WriteData(InValue, 0x0100 + m_Registers.StackPointer);
+    m_DataBus.WriteData(InValue, 0x0100 + m_Registers.StackPointer);
     m_Registers.StackPointer--;
 }
 
@@ -200,7 +200,7 @@ uint8_t Cpu::PopStack()
 {
     m_Registers.StackPointer++;
 
-    const uint8_t value = m_pDataBus->ReadData(0x0100 + m_Registers.StackPointer);
+    const uint8_t value = m_DataBus.ReadData(0x0100 + m_Registers.StackPointer);
 
     return value;
 }
@@ -210,7 +210,7 @@ uint8_t Cpu::LDA(const OpCode& InOpCode)
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
 
-    m_Registers.Accumulator = m_pDataBus->ReadData(address);
+    m_Registers.Accumulator = m_DataBus.ReadData(address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, m_Registers.Accumulator == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(m_Registers.Accumulator, 7));
@@ -225,7 +225,7 @@ uint8_t Cpu::LDX(const OpCode& InOpCode)
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
 
-    m_Registers.X = m_pDataBus->ReadData(address);
+    m_Registers.X = m_DataBus.ReadData(address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, m_Registers.X == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(m_Registers.X, 7));
@@ -240,7 +240,7 @@ uint8_t Cpu::LDY(const OpCode& InOpCode)
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
 
-    m_Registers.Y = m_pDataBus->ReadData(address);
+    m_Registers.Y = m_DataBus.ReadData(address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, m_Registers.Y == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(m_Registers.Y, 7));
@@ -254,7 +254,7 @@ uint8_t Cpu::STA(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
 
-    m_pDataBus->WriteData(m_Registers.Accumulator, address);
+    m_DataBus.WriteData(m_Registers.Accumulator, address);
 
     m_Registers.ProgramCounter += InOpCode.Size;
 
@@ -265,7 +265,7 @@ uint8_t Cpu::STX(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
 
-    m_pDataBus->WriteData(m_Registers.X, address);
+    m_DataBus.WriteData(m_Registers.X, address);
 
     m_Registers.ProgramCounter += InOpCode.Size;
 
@@ -276,7 +276,7 @@ uint8_t Cpu::STY(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
 
-    m_pDataBus->WriteData(m_Registers.Y, address);
+    m_DataBus.WriteData(m_Registers.Y, address);
 
     m_Registers.ProgramCounter += InOpCode.Size;
 
@@ -403,7 +403,7 @@ uint8_t Cpu::AND(const OpCode& InOpCode)
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
 
-    m_Registers.Accumulator &= m_pDataBus->ReadData(address);
+    m_Registers.Accumulator &= m_DataBus.ReadData(address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, m_Registers.Accumulator == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(m_Registers.Accumulator, 7));
@@ -418,7 +418,7 @@ uint8_t Cpu::EOR(const OpCode& InOpCode)
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
 
-    m_Registers.Accumulator ^= m_pDataBus->ReadData(address);
+    m_Registers.Accumulator ^= m_DataBus.ReadData(address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, m_Registers.Accumulator == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(m_Registers.Accumulator, 7));
@@ -433,7 +433,7 @@ uint8_t Cpu::ORA(const OpCode& InOpCode)
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
 
-    m_Registers.Accumulator |= m_pDataBus->ReadData(address);
+    m_Registers.Accumulator |= m_DataBus.ReadData(address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, m_Registers.Accumulator == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(m_Registers.Accumulator, 7));
@@ -446,7 +446,7 @@ uint8_t Cpu::ORA(const OpCode& InOpCode)
 uint8_t Cpu::BIT(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, (m_Registers.Accumulator & value) == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, value & 0x80);
@@ -461,7 +461,7 @@ uint8_t Cpu::ADC(const OpCode& InOpCode)
 {
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
 
     const uint8_t accumulator = m_Registers.Accumulator;
     const uint8_t carry = m_Registers.IsFlagSet(ECpuFlag::Carry) ? 1 : 0;
@@ -486,7 +486,7 @@ uint8_t Cpu::SBC(const OpCode& InOpCode)
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
 
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
     const uint8_t invertedValue = ~value;
 
     const uint8_t accumulator = m_Registers.Accumulator;
@@ -512,7 +512,7 @@ uint8_t Cpu::CMP(const OpCode& InOpCode)
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
 
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
     const uint8_t accumulator = m_Registers.Accumulator;
 
     const uint8_t result = accumulator - value;
@@ -530,7 +530,7 @@ uint8_t Cpu::CPX(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
 
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
     const uint8_t x = m_Registers.X;
 
     const uint8_t result = x - value;
@@ -548,7 +548,7 @@ uint8_t Cpu::CPY(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
 
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
     const uint8_t y = m_Registers.Y;
 
     const uint8_t result = y - value;
@@ -565,10 +565,10 @@ uint8_t Cpu::CPY(const OpCode& InOpCode)
 uint8_t Cpu::INC(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
     const uint8_t result = value + 1;
 
-    m_pDataBus->WriteData(result, address);
+    m_DataBus.WriteData(result, address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, result == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(result, 7));
@@ -605,10 +605,10 @@ uint8_t Cpu::INY(const OpCode& InOpCode)
 uint8_t Cpu::DEC(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
     const uint8_t result = value - 1;
 
-    m_pDataBus->WriteData(result, address);
+    m_DataBus.WriteData(result, address);
 
     m_Registers.SetFlag(ECpuFlag::Zero, result == 0);
     m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(result, 7));
@@ -656,14 +656,14 @@ uint8_t Cpu::ASL(const OpCode& InOpCode)
     else
     {
         const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-        const uint8_t value = m_pDataBus->ReadData(address);
+        const uint8_t value = m_DataBus.ReadData(address);
         const uint8_t result = value << 1;
 
         m_Registers.SetFlag(ECpuFlag::Carry, Utils::IsBitSet(value, 7));
         m_Registers.SetFlag(ECpuFlag::Zero, result == 0);
         m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(result, 7));
 
-        m_pDataBus->WriteData(result, address);
+        m_DataBus.WriteData(result, address);
     }
 
     m_Registers.ProgramCounter += InOpCode.Size;
@@ -684,13 +684,13 @@ uint8_t Cpu::LSR(const OpCode& InOpCode)
     else
     {
         const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-        const uint8_t value = m_pDataBus->ReadData(address);
+        const uint8_t value = m_DataBus.ReadData(address);
         const uint8_t result = value >> 1;
 
         m_Registers.SetFlag(ECpuFlag::Carry, Utils::IsBitSet(value, 0));
         m_Registers.SetFlag(ECpuFlag::Zero, result == 0);
 
-        m_pDataBus->WriteData(result, address);
+        m_DataBus.WriteData(result, address);
     }
 
     m_Registers.SetFlag(ECpuFlag::Negative, false);
@@ -722,7 +722,7 @@ uint8_t Cpu::ROL(const OpCode& InOpCode)
     else
     {
         const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-        const uint8_t value = m_pDataBus->ReadData(address);
+        const uint8_t value = m_DataBus.ReadData(address);
         uint8_t result = value << 1;
 
         const bool bCarrySetBefore = m_Registers.IsFlagSet(ECpuFlag::Carry);
@@ -733,7 +733,7 @@ uint8_t Cpu::ROL(const OpCode& InOpCode)
             result |= 0x01;
         }
 
-        m_pDataBus->WriteData(result, address);
+        m_DataBus.WriteData(result, address);
 
         m_Registers.SetFlag(ECpuFlag::Zero, result == 0);
         m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(result, 7));
@@ -766,7 +766,7 @@ uint8_t Cpu::ROR(const OpCode& InOpCode)
     else
     {
         const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-        const uint8_t value = m_pDataBus->ReadData(address);
+        const uint8_t value = m_DataBus.ReadData(address);
         uint8_t result = value >> 1;
 
         const bool bCarrySetBefore = m_Registers.IsFlagSet(ECpuFlag::Carry);
@@ -777,7 +777,7 @@ uint8_t Cpu::ROR(const OpCode& InOpCode)
             result |= 0x80;
         }
 
-        m_pDataBus->WriteData(result, address);
+        m_DataBus.WriteData(result, address);
 
         m_Registers.SetFlag(ECpuFlag::Zero, result == 0);
         m_Registers.SetFlag(ECpuFlag::Negative, Utils::IsBitSet(result, 7));
@@ -800,7 +800,7 @@ uint8_t Cpu::JSR(const OpCode& InOpCode)
 {
     const uint16_t returnAddress = (m_Registers.ProgramCounter + InOpCode.Size) - 1;
 
-    const uint8_t targetLow = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
+    const uint8_t targetLow = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
 
     const uint8_t pcLow = Utils::GetLowByte(returnAddress);
     const uint8_t pcHigh = Utils::GetHighByte(returnAddress);
@@ -808,7 +808,7 @@ uint8_t Cpu::JSR(const OpCode& InOpCode)
     PushStack(pcHigh);
     PushStack(pcLow);
 
-    const uint8_t targetHigh = m_pDataBus->ReadData(returnAddress);
+    const uint8_t targetHigh = m_DataBus.ReadData(returnAddress);
 
     m_Registers.ProgramCounter = Utils::MakeWord(targetLow, targetHigh);
 
@@ -1080,10 +1080,10 @@ uint8_t Cpu::INV(const OpCode& InOpCode)
 uint8_t Cpu::DCP(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    uint8_t value = m_pDataBus->ReadData(address);
+    uint8_t value = m_DataBus.ReadData(address);
     value--;
 
-    m_pDataBus->WriteData(value, address);
+    m_DataBus.WriteData(value, address);
 
     const int result = m_Registers.Accumulator - value;
 
@@ -1099,10 +1099,10 @@ uint8_t Cpu::DCP(const OpCode& InOpCode)
 uint8_t Cpu::ISB(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    uint8_t value = m_pDataBus->ReadData(address);
+    uint8_t value = m_DataBus.ReadData(address);
     value++;
 
-    m_pDataBus->WriteData(value, address);
+    m_DataBus.WriteData(value, address);
 
     const int16_t result = m_Registers.Accumulator - value - (m_Registers.IsFlagSet(ECpuFlag::Carry) ? 0 : 1);
 
@@ -1123,7 +1123,7 @@ uint8_t Cpu::LAX(const OpCode& InOpCode)
 {
     bool bDidCrossPageBoundry = false;
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode, &bDidCrossPageBoundry);
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
 
     m_Registers.X = value;
     m_Registers.Accumulator = value;
@@ -1139,7 +1139,7 @@ uint8_t Cpu::LAX(const OpCode& InOpCode)
 uint8_t Cpu::RLA(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
 
     uint8_t result = value << 1;
 
@@ -1151,7 +1151,7 @@ uint8_t Cpu::RLA(const OpCode& InOpCode)
         result |= 0x01;
     }
 
-    m_pDataBus->WriteData(result, address);
+    m_DataBus.WriteData(result, address);
 
     m_Registers.Accumulator &= result;
 
@@ -1166,7 +1166,7 @@ uint8_t Cpu::RLA(const OpCode& InOpCode)
 uint8_t Cpu::RRA(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    uint8_t value = m_pDataBus->ReadData(address);
+    uint8_t value = m_DataBus.ReadData(address);
 
     const bool bCarrySetBefore = m_Registers.IsFlagSet(ECpuFlag::Carry);
     m_Registers.SetFlag(ECpuFlag::Carry, Utils::IsBitSet(value, 0));
@@ -1178,7 +1178,7 @@ uint8_t Cpu::RRA(const OpCode& InOpCode)
         value |= 0x80;
     }
 
-    m_pDataBus->WriteData(value, address);
+    m_DataBus.WriteData(value, address);
 
     const uint16_t accumulator = m_Registers.Accumulator;
     const uint16_t result = accumulator + value + (m_Registers.IsFlagSet(ECpuFlag::Carry) ? 1 : 0);
@@ -1200,7 +1200,7 @@ uint8_t Cpu::SAX(const OpCode& InOpCode)
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
     const uint8_t result = m_Registers.Accumulator & m_Registers.X;
 
-    m_pDataBus->WriteData(result, address);
+    m_DataBus.WriteData(result, address);
 
     m_Registers.ProgramCounter += InOpCode.Size;
 
@@ -1210,11 +1210,11 @@ uint8_t Cpu::SAX(const OpCode& InOpCode)
 uint8_t Cpu::SLO(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
 
     const uint8_t result = value << 1;
     
-    m_pDataBus->WriteData(result, address);
+    m_DataBus.WriteData(result, address);
 
     m_Registers.Accumulator |= result;
 
@@ -1230,11 +1230,11 @@ uint8_t Cpu::SLO(const OpCode& InOpCode)
 uint8_t Cpu::SRE(const OpCode& InOpCode)
 {
     const uint16_t address = GetAddressByAddressingMode(InOpCode.AddressingMode);
-    const uint8_t value = m_pDataBus->ReadData(address);
+    const uint8_t value = m_DataBus.ReadData(address);
 
     const uint8_t result = value >> 1;
 
-    m_pDataBus->WriteData(result, address);
+    m_DataBus.WriteData(result, address);
 
     m_Registers.Accumulator ^= result;
 
@@ -1253,8 +1253,8 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
     {
         case EAddressingMode::Absolute:
         {
-            const uint8_t lowbyte = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
-            const uint8_t highbyte = m_pDataBus->ReadData(m_Registers.ProgramCounter + 2);
+            const uint8_t lowbyte = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
+            const uint8_t highbyte = m_DataBus.ReadData(m_Registers.ProgramCounter + 2);
 
             const uint16_t address = Utils::MakeWord(lowbyte, highbyte);
 
@@ -1262,8 +1262,8 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
         }
         case EAddressingMode::AbsoluteX:
         {
-            const uint8_t lowbyte = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
-            const uint8_t highbyte = m_pDataBus->ReadData(m_Registers.ProgramCounter + 2);
+            const uint8_t lowbyte = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
+            const uint8_t highbyte = m_DataBus.ReadData(m_Registers.ProgramCounter + 2);
 
             const uint16_t baseAddress = Utils::MakeWord(lowbyte, highbyte);
             const uint16_t finalAddress = baseAddress + m_Registers.X;
@@ -1277,8 +1277,8 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
         }
         case EAddressingMode::AbsoluteY:
         {
-            const uint8_t lowbyte = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
-            const uint8_t highbyte = m_pDataBus->ReadData(m_Registers.ProgramCounter + 2);
+            const uint8_t lowbyte = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
+            const uint8_t highbyte = m_DataBus.ReadData(m_Registers.ProgramCounter + 2);
 
             const uint16_t baseAddress = Utils::MakeWord(lowbyte, highbyte);
             const uint16_t finalAddress = baseAddress + m_Registers.Y;
@@ -1296,15 +1296,15 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
         }
         case EAddressingMode::Indirect:
         {
-            const uint8_t pointerLow = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
-            const uint8_t pointerHigh = m_pDataBus->ReadData(m_Registers.ProgramCounter + 2);
+            const uint8_t pointerLow = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
+            const uint8_t pointerHigh = m_DataBus.ReadData(m_Registers.ProgramCounter + 2);
 
             const uint16_t pointer = Utils::MakeWord(pointerLow, pointerHigh);
 
-            const uint8_t lowbyte = m_pDataBus->ReadData(pointer);
+            const uint8_t lowbyte = m_DataBus.ReadData(pointer);
 
             const uint16_t highbyteAddress = (pointer & 0xFF) == 0xFF ? (pointer & 0xFF00) : (pointer + 1);
-            const uint8_t highbyte = m_pDataBus->ReadData(highbyteAddress);
+            const uint8_t highbyte = m_DataBus.ReadData(highbyteAddress);
 
             const uint16_t address = Utils::MakeWord(lowbyte, highbyte);
 
@@ -1312,11 +1312,11 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
         }
         case EAddressingMode::IndirectX:
         {
-            uint8_t effectiveZP = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
+            uint8_t effectiveZP = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
             effectiveZP = (effectiveZP + m_Registers.X) & 0xFF;
 
-            const uint8_t lowbyte = m_pDataBus->ReadData(effectiveZP);
-            const uint8_t highbyte = m_pDataBus->ReadData((effectiveZP + 1) & 0xFF);
+            const uint8_t lowbyte = m_DataBus.ReadData(effectiveZP);
+            const uint8_t highbyte = m_DataBus.ReadData((effectiveZP + 1) & 0xFF);
 
             const uint16_t address = Utils::MakeWord(lowbyte, highbyte);
 
@@ -1324,10 +1324,10 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
         }
         case EAddressingMode::IndirectY:
         {
-            const uint8_t zpAddress = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
+            const uint8_t zpAddress = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
 
-            const uint8_t lowbyte = m_pDataBus->ReadData(zpAddress);
-            const uint8_t highbyte = m_pDataBus->ReadData((zpAddress + 1) & 0xFF);
+            const uint8_t lowbyte = m_DataBus.ReadData(zpAddress);
+            const uint8_t highbyte = m_DataBus.ReadData((zpAddress + 1) & 0xFF);
 
             const uint16_t baseAddress = Utils::MakeWord(lowbyte, highbyte);
             const uint16_t finalAddress = baseAddress + m_Registers.Y;
@@ -1342,7 +1342,7 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
         case EAddressingMode::Relative:
         {
             const uint16_t offsetAddress = m_Registers.ProgramCounter + 1;
-            const int8_t offset = m_pDataBus->ReadData(offsetAddress);
+            const int8_t offset = m_DataBus.ReadData(offsetAddress);
             
             const uint16_t baseProgramCounter = m_Registers.ProgramCounter + 2;
             const uint16_t branchedProgramCounter = baseProgramCounter + offset;
@@ -1356,21 +1356,21 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
         }
         case EAddressingMode::ZeroPage:
         {
-            const uint16_t baseAddress = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
+            const uint16_t baseAddress = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
             const uint16_t finalAddress = baseAddress & 0xFF;
 
             return finalAddress;
         }
         case EAddressingMode::ZeroPageX:
         {
-            const uint8_t baseAddress = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
+            const uint8_t baseAddress = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
             const uint16_t address = (baseAddress + m_Registers.X) & 0xFF;
 
             return address;
         }
         case EAddressingMode::ZeroPageY:
         {
-            const uint8_t baseAddress = m_pDataBus->ReadData(m_Registers.ProgramCounter + 1);
+            const uint8_t baseAddress = m_DataBus.ReadData(m_Registers.ProgramCounter + 1);
             const uint16_t address = (baseAddress + m_Registers.Y) & 0xFF;
 
             return address;

@@ -1,12 +1,12 @@
 #pragma once
 
+#include <cstdint>
+#include <array>
 #include <span>
 
 class Memory
 {
 public:
-    Memory();
-
     uint8_t ReadByte(const uint16_t InAddress) const;
     void WriteByte(const uint8_t InData, const uint16_t InAddress);
 

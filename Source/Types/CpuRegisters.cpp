@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "Types/CpuRegisters.h"
 #include "Enums/CpuFlags.h"
-#include "Core/Utils.h"
 
 uint8_t CpuRegisters::GetFlags() const
 {

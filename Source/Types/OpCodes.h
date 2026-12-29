@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <string_view>
+
 #include "Enums/AddressingMode.h"
 
 class Cpu;

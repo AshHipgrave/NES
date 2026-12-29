@@ -6,7 +6,6 @@
 #include "Logging/Log.h"
 #include "System/Memory.h"
 #include "System/Cartridge.h"
-#include "Enums/InterruptType.h"
 
 Bus::Bus()
     : m_pPPU(nullptr)
@@ -20,8 +19,9 @@ Bus::~Bus() = default;
 
 void Bus::InitDevices()
 {
-    m_pCpu = std::make_unique<Cpu>(this);
-    m_pPPU = std::make_unique<PPU>(this);
+    m_pCpu = std::make_unique<Cpu>(*this);
+    m_pPPU = std::make_unique<PPU>(*this);
+
     m_pMemory = std::make_unique<Memory>();
 }
 

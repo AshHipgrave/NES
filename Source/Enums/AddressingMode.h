@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 /**
  * Represents different addressing modes supported by the 6502 CPU.
  * Different addressing modes will change where the value the CPU instruction operates on is fetched from.

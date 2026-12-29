@@ -58,9 +58,6 @@
     <Filter Include="Header Files\Enums">
       <UniqueIdentifier>{d4c59c34-2ae5-4621-bde4-ca61b38113b7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\Enums">
-      <UniqueIdentifier>{b23d84c5-3a74-49a4-8809-fc9c482dbb0d}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Header Files\Types">
       <UniqueIdentifier>{7b540e1a-1984-4a28-888a-bbf473108dc8}</UniqueIdentifier>
     </Filter>
@@ -83,9 +80,6 @@
     </ClCompile>
     <ClCompile Include="System\Memory.cpp">
       <Filter>Source Files\System</Filter>
-    </ClCompile>
-    <ClCompile Include="Core\Core.cpp">
-      <Filter>Source Files\Core</Filter>
     </ClCompile>
     <ClCompile Include="Emulator.cpp">
       <Filter>Source Files</Filter>
@@ -135,21 +129,6 @@
     <ClCompile Include="System\Cartridge.cpp">
       <Filter>Source Files\System</Filter>
     </ClCompile>
-    <ClCompile Include="Enums\MirrorMode.cpp">
-      <Filter>Source Files\Enums</Filter>
-    </ClCompile>
-    <ClCompile Include="Enums\CpuFlags.cpp">
-      <Filter>Source Files\Enums</Filter>
-    </ClCompile>
-    <ClCompile Include="Enums\PPUFlags.cpp">
-      <Filter>Source Files\Enums</Filter>
-    </ClCompile>
-    <ClCompile Include="Enums\AddressingMode.cpp">
-      <Filter>Source Files\Enums</Filter>
-    </ClCompile>
-    <ClCompile Include="Types\OpCodes.cpp">
-      <Filter>Source Files\Types</Filter>
-    </ClCompile>
     <ClCompile Include="Types\CpuRegisters.cpp">
       <Filter>Source Files\Types</Filter>
     </ClCompile>
@@ -162,17 +141,11 @@
     <ClCompile Include="Logging\Log.cpp">
       <Filter>Source Files\Logging</Filter>
     </ClCompile>
-    <ClCompile Include="Enums\InterruptType.cpp">
-      <Filter>Header Files\Enums</Filter>
-    </ClCompile>
     <ClCompile Include="Logging\TraceBuffer.cpp">
       <Filter>Source Files\Logging</Filter>
     </ClCompile>
     <ClCompile Include="Logging\TraceLine.cpp">
       <Filter>Source Files\Logging</Filter>
-    </ClCompile>
-    <ClCompile Include="Types\TraceRecord.cpp">
-      <Filter>Source Files\Types</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

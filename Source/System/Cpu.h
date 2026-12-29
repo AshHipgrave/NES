@@ -1,14 +1,14 @@
 #pragma once
 
+#include <cstdint>
+#include <array>
+#include <optional>
+
 #include "Types/OpCodes.h"
 #include "Types/CpuRegisters.h"
 
 class Bus;
-struct OpCode;
-struct CpuRegisters;
-
 enum class EInterruptType : uint8_t;
-enum class EAddressingMode : uint8_t;
 
 struct CpuFault
 {
@@ -19,7 +19,7 @@ struct CpuFault
 class Cpu
 {
 public:
-    Cpu(Bus* InDataBus);
+    explicit Cpu(Bus& InDataBus);
 
     /**
      * Handles a system reset and sets the CPU state accordingly.
@@ -177,7 +177,7 @@ private:
     bool m_bShouldDelayNMI = false;
     bool m_bIsDMAStallPending = false;
 
-    Bus* m_pDataBus;
+    Bus& m_DataBus;
     CpuRegisters m_Registers;
 
     uint64_t m_CycleCount = 0;

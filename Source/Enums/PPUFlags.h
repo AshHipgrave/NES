@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 /**
  * Represents the status flags for the PPU's status register. Note that only the highest 3 bits are used. 
  * The remaining bits are be used for copy protection on the 2C05 variant of the PPU chip. 

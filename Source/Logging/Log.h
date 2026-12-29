@@ -1,6 +1,9 @@
 #pragma once
 
 #include <cstdlib>
+#include <cstdint>
+#include <memory>
+#include <spdlog/logger.h>
 
 #include "Core/Core.h"
 #include "Logging/TraceBuffer.h"

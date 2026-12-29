@@ -103,7 +103,6 @@ Index of this file:
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 
-#include "pch.h"
 #include "imgui.h"
 #ifndef IMGUI_DISABLE
 

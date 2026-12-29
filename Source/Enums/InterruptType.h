@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 /**
  * Represents the different interrupt types available on a 6502 CPU.
  * Depending on the interrupt that was triggered will depend on how the CPU handles it.

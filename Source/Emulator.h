@@ -1,10 +1,19 @@
 #pragma once
 
+#include <memory>
+#include <string>
+
 class Bus;
 class UIManager;
 
 struct SDL_Window;
 struct SDL_Renderer;
+
+struct SDLDeleter
+{
+    void operator()(SDL_Window* InWindow) const;
+    void operator()(SDL_Renderer* InRenderer) const;
+};
 
 class Emulator
 {
@@ -34,6 +43,6 @@ private:
     std::unique_ptr<Bus> m_pDataBus;
     std::unique_ptr<UIManager> m_pUIManager;
 
-    std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_pWindow;
-    std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> m_pRenderer;
+    std::unique_ptr<SDL_Window, SDLDeleter> m_pWindow;
+    std::unique_ptr<SDL_Renderer, SDLDeleter> m_pRenderer;
 };

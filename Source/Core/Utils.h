@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <string>
+
 enum class ECpuFlag : uint8_t;
 
 /**
