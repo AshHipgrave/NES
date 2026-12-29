@@ -44,9 +44,9 @@ private:
     bool m_bShowOAMDataMemoryViewer = false;
     bool m_bShowNametableMemoryViewer = false;
 
-    MemoryEditor* m_pWorkRAMViewer = nullptr;
-    MemoryEditor* m_pProgramMemoryViewer = nullptr;
-    MemoryEditor* m_pCharacterMemoryViewer = nullptr;
-    MemoryEditor* m_pNametableMemoryViewer = nullptr;
-    MemoryEditor* m_pOAMDataMemoryViewer = nullptr;
+    std::unique_ptr<MemoryEditor> m_pWorkRAMViewer;
+    std::unique_ptr<MemoryEditor> m_pProgramMemoryViewer;
+    std::unique_ptr<MemoryEditor> m_pCharacterMemoryViewer;
+    std::unique_ptr<MemoryEditor> m_pNametableMemoryViewer;
+    std::unique_ptr<MemoryEditor> m_pOAMDataMemoryViewer;
 };

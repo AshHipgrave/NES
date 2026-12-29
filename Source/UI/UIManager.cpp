@@ -72,19 +72,19 @@ void UIManager::Init(SDL_Window* InWindow, SDL_Renderer* InRenderer)
 
     SDL_RenderSetScale(InRenderer, io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y);
 
-    m_pWorkRAMViewer = new MemoryEditor();
+    m_pWorkRAMViewer = std::make_unique<MemoryEditor>();
     m_pWorkRAMViewer->ReadOnly = true;
 
-    m_pProgramMemoryViewer = new MemoryEditor();
+    m_pProgramMemoryViewer = std::make_unique<MemoryEditor>();
     m_pProgramMemoryViewer->ReadOnly = true;
 
-    m_pCharacterMemoryViewer = new MemoryEditor();
+    m_pCharacterMemoryViewer = std::make_unique<MemoryEditor>();
     m_pCharacterMemoryViewer->ReadOnly = true;
 
-    m_pNametableMemoryViewer = new MemoryEditor();
+    m_pNametableMemoryViewer = std::make_unique<MemoryEditor>();
     m_pNametableMemoryViewer->ReadOnly = true;
 
-    m_pOAMDataMemoryViewer = new MemoryEditor();
+    m_pOAMDataMemoryViewer = std::make_unique<MemoryEditor>();
     m_pOAMDataMemoryViewer->ReadOnly = true;
 }
 
@@ -125,7 +125,7 @@ void UIManager::Draw()
         m_pProgramMemoryViewer->DrawWindow("Program RAM", bus->GetCartridge()->m_ProgramROM.data(), bus->GetCartridge()->m_ProgramROM.size());
 
     if (m_bShowCharacterMemoryViewer && bus->HasCartridgeLoaded())
-        m_pProgramMemoryViewer->DrawWindow("Character RAM", bus->GetCartridge()->m_CharacterROM.data(), bus->GetCartridge()->m_CharacterROM.size());
+        m_pCharacterMemoryViewer->DrawWindow("Character RAM", bus->GetCartridge()->m_CharacterROM.data(), bus->GetCartridge()->m_CharacterROM.size());
 
     if (m_bShowOAMDataMemoryViewer && bus->HasCartridgeLoaded())
         m_pOAMDataMemoryViewer->DrawWindow("OAM Data", bus->GetPPU()->m_OAMData.data(), bus->GetPPU()->m_OAMData.size());
@@ -219,9 +219,9 @@ void UIManager::DrawMainMenu()
 
             ImGui::EndMenu();
         }
-    }
 
-    ImGui::EndMainMenuBar();
+        ImGui::EndMainMenuBar();
+    }
 }
 
 void UIManager::DrawCpuStatusOverlay()
