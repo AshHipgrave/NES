@@ -37,9 +37,9 @@ namespace
 UIManager::UIManager()
 {
 #if EMULATOR_DEBUG_BUILD
-    m_bWorkRAMMemoryViewer = true;
     m_bShowCpuStatusOverlay = true;
-    m_bShowProgramMemoryViewer = true;
+    m_bShowProgramRAMViewer = true;
+    m_bShowWorkRAMMemoryViewer = true;
     m_bShowCharacterMemoryViewer = true;
 
     m_bEnableSingleStepMode = true;
@@ -72,20 +72,14 @@ void UIManager::Init(SDL_Window* InWindow, SDL_Renderer* InRenderer)
 
     SDL_RenderSetScale(InRenderer, io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y);
 
-    m_pWorkRAMViewer = std::make_unique<MemoryEditor>();
-    m_pWorkRAMViewer->ReadOnly = true;
+    m_pWorkRAMViewer = CreateMemoryViewer();
+    m_pProgramRAMViewer = CreateMemoryViewer();
 
-    m_pProgramMemoryViewer = std::make_unique<MemoryEditor>();
-    m_pProgramMemoryViewer->ReadOnly = true;
+    m_pProgramROMViewer = CreateMemoryViewer();
+    m_pCharacterMemoryViewer = CreateMemoryViewer();
 
-    m_pCharacterMemoryViewer = std::make_unique<MemoryEditor>();
-    m_pCharacterMemoryViewer->ReadOnly = true;
-
-    m_pNametableMemoryViewer = std::make_unique<MemoryEditor>();
-    m_pNametableMemoryViewer->ReadOnly = true;
-
-    m_pOAMDataMemoryViewer = std::make_unique<MemoryEditor>();
-    m_pOAMDataMemoryViewer->ReadOnly = true;
+    m_pNametableMemoryViewer = CreateMemoryViewer();
+    m_pOAMDataMemoryViewer = CreateMemoryViewer();
 }
 
 void UIManager::HandleUIEvents(const SDL_Event* InEvent)
@@ -118,20 +112,29 @@ void UIManager::Draw()
     Bus* bus = Bus::Get();
     bus->SetSingleStepModeEnabled(m_bEnableSingleStepMode);
 
-    if (m_bWorkRAMMemoryViewer)
-        m_pWorkRAMViewer->DrawWindow("Work RAM", bus->GetMemory()->m_MemoryBuffer, 2048);
+    if (m_bShowWorkRAMMemoryViewer)
+        DrawMemoryView(*m_pWorkRAMViewer, "Work RAM", bus->GetMemory()->m_MemoryBuffer, sizeof(Memory::m_MemoryBuffer), m_bShowWorkRAMMemoryViewer);
 
-    if (m_bShowProgramMemoryViewer && bus->HasCartridgeLoaded())
-        m_pProgramMemoryViewer->DrawWindow("Program RAM", bus->GetCartridge()->m_ProgramROM.data(), bus->GetCartridge()->m_ProgramROM.size());
+    if (bus->HasCartridgeLoaded())
+    {
+        Cartridge* cartridge = bus->GetCartridge();
+        PPU* ppu = bus->GetPPU();
 
-    if (m_bShowCharacterMemoryViewer && bus->HasCartridgeLoaded())
-        m_pCharacterMemoryViewer->DrawWindow("Character RAM", bus->GetCartridge()->m_CharacterROM.data(), bus->GetCartridge()->m_CharacterROM.size());
+        if (m_bShowProgramROMViewer)
+            DrawMemoryView(*m_pProgramROMViewer, "Program ROM", cartridge->m_ProgramROM.data(), cartridge->m_ProgramROM.size(), m_bShowProgramROMViewer);
 
-    if (m_bShowOAMDataMemoryViewer && bus->HasCartridgeLoaded())
-        m_pOAMDataMemoryViewer->DrawWindow("OAM Data", bus->GetPPU()->m_OAMData.data(), bus->GetPPU()->m_OAMData.size());
+        if (m_bShowProgramRAMViewer)
+            DrawMemoryView(*m_pProgramRAMViewer, "Program RAM", cartridge->m_ProgramRAM.data(), cartridge->m_ProgramRAM.size(), m_bShowProgramRAMViewer);
 
-    if (m_bShowNametableMemoryViewer && bus->HasCartridgeLoaded())
-        m_pNametableMemoryViewer->DrawWindow("Nametables", bus->GetPPU()->m_NametableVRAM.data(), bus->GetPPU()->m_NametableVRAM.size());
+        if (m_bShowCharacterMemoryViewer)
+            DrawMemoryView(*m_pCharacterMemoryViewer, "Character RAM", cartridge->m_CharacterROM.data(), cartridge->m_CharacterROM.size(), m_bShowCharacterMemoryViewer);
+
+        if (m_bShowOAMDataMemoryViewer)
+            DrawMemoryView(*m_pOAMDataMemoryViewer, "OAM Data", ppu->m_OAMData.data(), ppu->m_OAMData.size(), m_bShowOAMDataMemoryViewer);
+
+        if (m_bShowNametableMemoryViewer)
+            DrawMemoryView(*m_pNametableMemoryViewer, "Nametables", ppu->m_NametableVRAM.data(), ppu->m_NametableVRAM.size(), m_bShowNametableMemoryViewer);
+    }
 
     if (m_bShowImGuiDemoWindow)
         ImGui::ShowDemoWindow(&m_bShowImGuiDemoWindow);
@@ -194,8 +197,9 @@ void UIManager::DrawMainMenu()
             ImGui::MenuItem("Enable CPU Status Overlay", NULL, &m_bShowCpuStatusOverlay);
             ImGui::Separator();
 
-            ImGui::MenuItem("Enable Work RAM Viewer", NULL, &m_bWorkRAMMemoryViewer);
-            ImGui::MenuItem("Enable Program RAM Viewer", NULL, &m_bShowProgramMemoryViewer);
+            ImGui::MenuItem("Enable Work RAM Viewer", NULL, &m_bShowWorkRAMMemoryViewer);
+            ImGui::MenuItem("Enable Program RAM Viewer", NULL, &m_bShowProgramRAMViewer);
+            ImGui::MenuItem("Enable Program ROM Viewer", NULL, &m_bShowProgramROMViewer);
             ImGui::MenuItem("Enable Character RAM Viewer", NULL, &m_bShowCharacterMemoryViewer);
 
             ImGui::Separator();
@@ -308,6 +312,13 @@ void UIManager::DrawLoadROMDialog()
     }
 }
 
+void UIManager::DrawMemoryView(MemoryEditor& InEditor, const char* InTitle, void* InData, const size_t InDataSize, bool& bOutIsOpen)
+{
+    InEditor.DrawWindow(InTitle, InData, InDataSize);
+
+    bOutIsOpen = InEditor.Open;
+}
+
 void UIManager::DrawROMLoadErrorDialog()
 {
     ImGui::OpenPopup("Error");
@@ -330,4 +341,12 @@ void UIManager::DrawROMLoadErrorDialog()
 
         ImGui::EndPopup();
     }
+}
+
+std::unique_ptr<MemoryEditor> UIManager::CreateMemoryViewer() const
+{
+    auto result = std::make_unique<MemoryEditor>();
+    result->ReadOnly = true;
+
+    return result;
 }

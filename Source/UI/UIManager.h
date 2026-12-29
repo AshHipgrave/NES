@@ -21,10 +21,14 @@ public:
 private:
     void DrawLogMenu();
     void DrawMainMenu();
+
     void DrawCpuStatusOverlay();
     void DrawLoadROMDialog();
 
+    void DrawMemoryView(MemoryEditor& InEditor, const char* InTitle, void* InData, const size_t InDataSize, bool& bOutIsOpen);
     void DrawROMLoadErrorDialog();
+
+    std::unique_ptr<MemoryEditor> CreateMemoryViewer() const;
 
 private:
     bool m_bShowLoadROMFailedDialog = false;
@@ -36,8 +40,9 @@ private:
     bool m_bShowImGuiDemoWindow = false;
 
     // Memory Viewers
-    bool m_bWorkRAMMemoryViewer = false;
-    bool m_bShowProgramMemoryViewer = false;
+    bool m_bShowProgramROMViewer = false;
+    bool m_bShowProgramRAMViewer = false;
+    bool m_bShowWorkRAMMemoryViewer = false;
     bool m_bShowCharacterMemoryViewer = false;
 
     // PPU Memory Viewers
@@ -45,8 +50,9 @@ private:
     bool m_bShowNametableMemoryViewer = false;
 
     std::unique_ptr<MemoryEditor> m_pWorkRAMViewer;
-    std::unique_ptr<MemoryEditor> m_pProgramMemoryViewer;
+    std::unique_ptr<MemoryEditor> m_pProgramROMViewer;
+    std::unique_ptr<MemoryEditor> m_pProgramRAMViewer;
+    std::unique_ptr<MemoryEditor> m_pOAMDataMemoryViewer;
     std::unique_ptr<MemoryEditor> m_pCharacterMemoryViewer;
     std::unique_ptr<MemoryEditor> m_pNametableMemoryViewer;
-    std::unique_ptr<MemoryEditor> m_pOAMDataMemoryViewer;
 };
