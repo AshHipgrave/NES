@@ -49,8 +49,14 @@ private:
     ELogLevel FromSpdLogEnum(const spdlog::level::level_enum InLogLevel) const;
 };
 
-#define EMULATOR_LOG_TRACE(...) Log::GetInstance().GetLogger()->trace(__VA_ARGS__)
-#define EMULATOR_LOG_DEBUG(...) Log::GetInstance().GetLogger()->debug(__VA_ARGS__)
+#if EMULATOR_DEBUG_BUILD
+    #define EMULATOR_LOG_TRACE(...) Log::GetInstance().GetLogger()->trace(__VA_ARGS__)
+    #define EMULATOR_LOG_DEBUG(...) Log::GetInstance().GetLogger()->debug(__VA_ARGS__)
+#else
+    #define EMULATOR_LOG_TRACE(...) (void(0))
+    #define EMULATOR_LOG_DEBUG(...) (void(0))
+#endif
+
 #define EMULATOR_LOG_INFO(...)  Log::GetInstance().GetLogger()->info(__VA_ARGS__)
 #define EMULATOR_LOG_WARN(...)  Log::GetInstance().GetLogger()->warn(__VA_ARGS__)
 #define EMULATOR_LOG_ERROR(...) Log::GetInstance().GetLogger()->error(__VA_ARGS__)

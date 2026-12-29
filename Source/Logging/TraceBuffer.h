@@ -45,4 +45,10 @@ private:
     static constexpr size_t k_BufferCapacity = 1024 * 1024;
 };
 
-#define EMULATOR_WRITE_TRACE() TraceBuffer::GetInstance().WriteToFile("Trace.log");
+#if EMULATOR_DEBUG_BUILD
+    #define EMULATOR_WRITE_TRACE()        TraceBuffer::GetInstance().WriteToFile("Trace.log");
+    #define EMULATOR_CLEAR_TRACE_BUFFER() TraceBuffer::GetInstance().Clear();
+#else
+    #define EMULATOR_WRITE_TRACE()        ((void)0)
+    #define EMULATOR_CLEAR_TRACE_BUFFER() ((void)0)
+#endif
