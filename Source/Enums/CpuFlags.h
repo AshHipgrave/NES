@@ -16,7 +16,7 @@ enum class ECpuFlag : uint8_t
     Zero = 1,
 
     /**
-    * When set the CPU will not respond to any interrupts from devices until cleared.
+    * When set the CPU will not respond to interrupt requests (IRQs) from devices until cleared. NMI is unaffected.
     */
     InterruptDisable = 2,
 

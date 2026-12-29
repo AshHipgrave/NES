@@ -17,11 +17,13 @@ struct OpCode
     /**
     * The size of this opcode. This value is used to increment the program counter when the opcode executes.
     * Some opcodes may increment by more than this value (e.g. if they crossed a page boundry).
+    * Jump or branch instructions will set the program counter directly.
     */
     uint8_t Size = 0;
 
     /**
      * The number of cycles this opcode takes. This will be used to calculate the correct timing for the CPU.
+     * Some opcodes may take longer than this (e.g. if they crossed a page boundry or took a branch)
      */
     uint8_t CycleCount = 0;
 

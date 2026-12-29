@@ -43,7 +43,7 @@ public:
     bool HasCartridgeLoaded() const;
 
     /**
-     * Called by the PPU to trigger an NMI on the next CPU cycle
+     * Called by the PPU to trigger an NMI on the next CPU instruction
      */
     void NotifyVBlank(const bool bHandleAfterNextInstruction = false);
 

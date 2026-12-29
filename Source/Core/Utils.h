@@ -9,7 +9,7 @@ namespace Utils
 {
     /**
      * Tests if a specific bit is set in the provided value. Returns true if the bit is set, false otherwise.
-     * For example: If the value 0x00000100 is provided and the position is 2 then this will return true.
+     * For example: If the value 0b00000100 is provided and the position is 2 then this will return true.
      */
     template<typename T>
     bool IsBitSet(const T InValue, const int InPosition)

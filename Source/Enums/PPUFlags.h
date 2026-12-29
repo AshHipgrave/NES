@@ -3,7 +3,7 @@
 /**
  * Represents the status flags for the PPU's status register. Note that only the highest 3 bits are used. 
  * The remaining bits are be used for copy protection on the 2C05 variant of the PPU chip. 
- * For all other variants these bits are set to whatever was last on the data bus (?-TODO: Confirm if this is correct or not).
+ * For all other variants these bits are set to whatever was last on the data bus
  */
 enum class EPPUStatusFlag : uint8_t
 {
@@ -36,13 +36,13 @@ enum class EPPUControlFlags : uint8_t
 {
     /**
     * X Scroll position bit 8.
-    * For games without scrolling this is the low bit of the base nametable address (usually always 0x00 (?-TODO: Confirm if this is correct)).
+    * For games without scrolling this is the low bit of the base nametable address.
     */
     ScrollX                       = 0,
 
     /**
     * Y Scroll position bit 8.
-    * For games without scrolling this is the high bit of the base nametable address (0 = 2000, 1 = 2400, 2 = 2800, 3 = 2C000).
+    * For games without scrolling this is the high bit of the base nametable address (0 = 2000, 1 = 2400, 2 = 2800, 3 = 2C00).
     */
     ScrollY                       = 1,
 
@@ -80,7 +80,7 @@ enum class EPPUControlFlags : uint8_t
 
     /**
     * When enabled this causes an NMI to be triggered at the start of VBlank.
-    * Note: If this flag is flipped from Disabled to Enabled during VBlank (i.e. when the VBlank flag is 1 in the PPUStatus register), then an NMI will be triggered immediately.
+    * Note: If this flag is flipped from Disabled to Enabled during VBlank then the NMI will be handled after the CPU finishes executing the next instruction.
     */
     VBlankNMIEnable               = 7
 };
@@ -92,7 +92,7 @@ enum class EPPUControlFlags : uint8_t
 enum class EPPUMaskFlags : uint8_t
 {
     /**
-    * When enabled sprites are rendered in greyscale. If cear then sprites are rendered in colour
+    * When enabled graphics are rendered in greyscale. If cear then graphics are rendered in colour
     */
     RenderGreyscale           = 0,
 

@@ -19,12 +19,12 @@ enum class EAddressingMode : uint8_t
 
     /**
     * The instruction operates directly on an 8-bit constant, which will be the next byte in RAM.
-    * For example: In source this would be written as "LDA #10" which would load the value 0x10 into the Accumulator
+    * For example: In source this would be written as "LDA #$10" which would load the value 0x10 into the Accumulator
     */
     Immediate = 2,
 
     /**
-    * The instruction operates on a value within the 'Zero Page' region in RAM (the first 265 bytes).
+    * The instruction operates on a value within the 'Zero Page' region in RAM (the first 256 bytes).
     * The high bytes of the memory address will therefore always be zero and the low bytes will be populated from the specified constant.
     * For example: In source this would be written as "LDA $FF" which would load the value contained at memory address 0x00FF into the Accumulator.
     */
@@ -79,16 +79,14 @@ enum class EAddressingMode : uint8_t
     Indirect = 10,
 
     /**
-    * The memory address read as the 16-bit value in RAM immediately following the opcode.
-    * The value at this address is added to the X register and then this value is used as the low byte of the final memory address (the next direct byte in RAM used as the high byte).
-    * The opcode then operates on this final memory address.
+    * The byte following the opcode is an address in the 'Zero Page', which the X register is added to (wrapping around at 0xFF).
+    * The 16-bit value stored at that address (low byte first) is the final memory address, which the opcode then operates on.
     */
     IndirectX = 11,
 
     /**
-    * The memory address read as the 16-bit value in RAM immediately following the opcode.
-    * The value at this address is added to the Y register and then this value is used as the low byte of the final memory address (the next direct byte in RAM used as the high byte).
-    * The opcode then operates on this final memory address.
+    * The byte following the opcode is an address in the 'Zero Page', which holds a 16-bit base address (low byte first).
+    * The Y register is then added to this base address to get the final memory address, which the opcode then operates on.
     */
     IndirectY = 12
 };

@@ -12,7 +12,7 @@ struct PPURegisters
 {
     /**
      * 8-bit control register which contains a mix of settings related to rendering.
-     * This register is read-only to the CPU.
+     * This register is write-only to the CPU.
      */
     std::bitset<8> Control = 0;
 
@@ -23,7 +23,7 @@ struct PPURegisters
 
     /**
      * 8-bit status register which reflects the state of rendering related events and is primarily used for timing.
-     * Only the first four bits are used, the remaining 4 bits are junk (usually the last data held on the data bus).
+     * Only the top three bits are used, the remaining five bits are the last value on the data bus).
      */
     std::bitset<8> Status = 0;
 
