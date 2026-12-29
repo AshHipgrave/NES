@@ -155,9 +155,16 @@ void Emulator::HandleEvents()
         switch (sdlEvent.type)
         {
             case SDL_QUIT:
-            case SDL_WINDOWEVENT_CLOSE:
             {
                 Stop();
+                break;
+            }
+            case SDL_WINDOWEVENT:
+            {
+                if (sdlEvent.window.event == SDL_WINDOWEVENT_CLOSE)
+                {
+                    Stop();
+                }
                 break;
             }
             case SDL_KEYDOWN:
