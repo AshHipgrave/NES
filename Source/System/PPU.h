@@ -37,14 +37,23 @@ public:
 
     uint16_t GetPaletteIndex(const uint16_t InAddress) const;
 
+    uint8_t PeekPalette(const uint8_t InIndex) const;
+    uint8_t PeekPatternTable(const uint16_t InAddress) const;
+
     std::span<const uint8_t> GetOAMData() const;
     std::span<const uint8_t> GetNametablesVRAM() const;
+
+    std::span<const uint16_t> GetFrameBuffer() const;
 
 private:
     uint8_t InternalReadData(const uint16_t InAddress);
     void InternalWriteData(const uint8_t InData, const uint16_t InAddress);
     
     void ConfigureMirroring(const EMirrorMode InMirroringMode);
+
+public:
+    static constexpr int k_ScreenWidth = 256;
+    static constexpr int k_ScreenHeight = 240;
 
 private:
     uint16_t m_ScanLine;

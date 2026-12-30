@@ -162,6 +162,7 @@
     <ClCompile Include="System\PPU.cpp" />
     <ClCompile Include="Types\CpuRegisters.cpp" />
     <ClCompile Include="Types\PPURegisters.cpp" />
+    <ClCompile Include="UI\Screen.cpp" />
     <ClCompile Include="UI\UIManager.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -201,7 +202,9 @@
     <ClInclude Include="Types\PPURegisters.h" />
     <ClInclude Include="Logging\TraceBuffer.h" />
     <ClInclude Include="Types\RegionTiming.h" />
+    <ClInclude Include="Types\SystemPalette.h" />
     <ClInclude Include="Types\TraceRecord.h" />
+    <ClInclude Include="UI\Screen.h" />
     <ClInclude Include="UI\UIManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
