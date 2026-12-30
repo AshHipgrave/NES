@@ -45,10 +45,11 @@ void PPU::Reset()
     m_CurrentCycle = 0;
     m_LastReadBuffer = 0;
 
-    m_Registers.Mask = 0;
     m_Registers.Control = 0;
     m_Registers.FineXScroll = 0;
     m_Registers.TempVRAMAddress = 0;
+
+    SetMask(0);
 
     m_bEvenOddFlag = false;
     m_bWriteLatchStatus = false;
@@ -56,7 +57,10 @@ void PPU::Reset()
 
 void PPU::Tick()
 {
-    // TODO: Fetch the pixel to draw from VRAM.
+    if (m_ScanLine < k_ScreenHeight && m_CurrentCycle >= 1 && m_CurrentCycle <= k_ScreenWidth)
+    {
+        DrawPixel();
+    }
 
     if (m_ScanLine == 241 && m_CurrentCycle == 1)
     {
@@ -87,11 +91,6 @@ void PPU::Tick()
             m_DataBus.NotifyFrameComplete();
         }
     }
-}
-
-void PPU::Draw()
-{
-    // TODO - Convert the NES framebuffer into an SDL_Texture and draw to the screen.
 }
 
 void PPU::LoadCartridge(Cartridge* InCartridge)
@@ -130,7 +129,7 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         }
         case 0x0001:
         {
-            m_Registers.Mask = InData;
+            SetMask(InData);
             break;
         }
         case 0x0003:
@@ -277,6 +276,16 @@ uint16_t PPU::GetPaletteIndex(const uint16_t InAddress) const
     return (index & 0x0013) == 0x0010 ? (index & 0x000F) : index;
 }
 
+uint8_t PPU::PeekPalette(const uint8_t InIndex) const
+{
+    return m_PaletteTable[GetPaletteIndex(InIndex)];
+}
+
+uint8_t PPU::PeekPatternTable(const uint16_t InAddress) const
+{
+    return m_pCartridge->ReadCharacterData(InAddress & 0x1FFF);
+}
+
 std::span<const uint8_t> PPU::GetOAMData() const
 {
     return m_OAMData;
@@ -285,6 +294,11 @@ std::span<const uint8_t> PPU::GetOAMData() const
 std::span<const uint8_t> PPU::GetNametablesVRAM() const
 {
     return m_NametableVRAM;
+}
+
+std::span<const uint16_t> PPU::GetFrameBuffer() const
+{
+    return m_FrameBuffer;
 }
 
 uint8_t PPU::InternalReadData(const uint16_t InAddress)
@@ -356,4 +370,21 @@ void PPU::ConfigureMirroring(const EMirrorMode InMirroringMode)
             EMULATOR_DEBUG_BREAK();
             break;
     }
+}
+
+void PPU::SetMask(const uint8_t InData)
+{
+    m_Registers.Mask = InData;
+
+    m_ColourMask = m_Registers.IsFlagSet(EPPUMaskFlags::RenderGreyscale) ? 0x30 : 0x3F;
+    m_EmphasisBits = (InData & 0xE0) << 1;
+}
+
+void PPU::DrawPixel()
+{
+    const int x = m_CurrentCycle - 1;
+
+    const uint16_t paletteIndex = 0;
+
+    m_FrameBuffer[m_ScanLine * k_ScreenWidth + x] = m_EmphasisBits | (m_PaletteTable[GetPaletteIndex(paletteIndex)] & m_ColourMask);
 }

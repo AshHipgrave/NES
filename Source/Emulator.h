@@ -4,6 +4,7 @@
 #include <string>
 
 class Bus;
+class Screen;
 class UIManager;
 
 struct SDL_Window;
@@ -41,6 +42,7 @@ private:
     bool m_bIsRunning = false;
 
     std::unique_ptr<Bus> m_pDataBus;
+    std::unique_ptr<Screen> m_pScreen;
     std::unique_ptr<UIManager> m_pUIManager;
 
     std::unique_ptr<SDL_Window, SDLDeleter> m_pWindow;

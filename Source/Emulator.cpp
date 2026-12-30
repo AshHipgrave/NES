@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "Emulator.h"
+#include "UI/Screen.h"
+#include "System/PPU.h"
 #include "System/Bus.h"
 #include "System/Cpu.h"
 #include "Logging/Log.h"
@@ -27,6 +29,8 @@ Emulator::Emulator()
 Emulator::~Emulator()
 {
     m_pUIManager.reset();
+    m_pScreen.reset();
+
     m_pRenderer.reset();
     m_pWindow.reset();
 
@@ -127,6 +131,8 @@ bool Emulator::Init()
 
     if (InitSDL())
     {
+        m_pScreen = std::make_unique<Screen>(m_pRenderer.get());
+
         m_pUIManager->Init(m_pWindow.get(), m_pRenderer.get());
 
         return true;
@@ -222,6 +228,12 @@ void Emulator::Clear()
 
 void Emulator::Draw()
 {
+    if (m_pDataBus->HasCartridgeLoaded())
+    {
+        m_pScreen->Update(m_pDataBus->GetPPU()->GetFrameBuffer());
+        m_pScreen->Draw();
+    }
+
     m_pUIManager->Draw();
 }
 

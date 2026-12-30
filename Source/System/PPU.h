@@ -21,9 +21,7 @@ public:
     PPU& operator=(PPU&) = delete;
 
     void Reset();
-
     void Tick();
-    void Draw();
 
     void LoadCartridge(Cartridge* InCartridge);
 
@@ -51,6 +49,10 @@ private:
     
     void ConfigureMirroring(const EMirrorMode InMirroringMode);
 
+    void SetMask(const uint8_t InData);
+
+    void DrawPixel();
+
 public:
     static constexpr int k_ScreenWidth = 256;
     static constexpr int k_ScreenHeight = 240;
@@ -62,6 +64,9 @@ private:
     uint8_t m_OpenBus;
     uint8_t m_LastReadBuffer;
 
+    uint8_t m_ColourMask = 0x3F;
+    uint16_t m_EmphasisBits = 0;
+
     PPURegisters m_Registers;
 
     std::array<uint8_t, 256> m_OAMData;
@@ -69,6 +74,8 @@ private:
 
     std::array<uint8_t, 4096> m_NametableVRAM;
     std::array<uint8_t*, 4> m_pNametablePointers;
+
+    std::array<uint16_t, k_ScreenWidth* k_ScreenHeight> m_FrameBuffer = {};
 
     Bus& m_DataBus;
     Cartridge* m_pCartridge = nullptr;

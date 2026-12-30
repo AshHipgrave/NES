@@ -8,6 +8,8 @@
 #include "Logging/Log.h"
 #include "System/Memory.h"
 #include "System/Cartridge.h"
+#include "UI/PatternTableViewer.h"
+
 #include "ImGui/imgui.h"
 #include "ImGui/imgui_impl_sdl2.h"
 #include "ImGui/imgui_impl_sdlrenderer2.h"
@@ -83,6 +85,8 @@ void UIManager::Init(SDL_Window* InWindow, SDL_Renderer* InRenderer)
 
     m_pNametableMemoryViewer = CreateMemoryViewer();
     m_pOAMDataMemoryViewer = CreateMemoryViewer();
+
+    m_pPatternTableViewer = std::make_unique<PatternTableViewer>(InRenderer);
 }
 
 void UIManager::HandleUIEvents(const SDL_Event* InEvent)
@@ -134,6 +138,9 @@ void UIManager::Draw()
 
         if (m_bShowNametableMemoryViewer)
             DrawMemoryView(*m_pNametableMemoryViewer, "Nametables", ppu->GetNametablesVRAM(), m_bShowNametableMemoryViewer);
+
+        if (m_bShowPatternTableViewer)
+            m_pPatternTableViewer->DrawWindow(*ppu, m_bShowPatternTableViewer);
     }
 
     if (m_bShowImGuiDemoWindow)
@@ -216,6 +223,10 @@ void UIManager::DrawMainMenu()
 
             ImGui::MenuItem("Enable OAM Data Viewer", NULL, &m_bShowOAMDataMemoryViewer);
             ImGui::MenuItem("Enable Nametable Viewer", NULL, &m_bShowNametableMemoryViewer);
+
+            ImGui::Separator();
+
+            ImGui::MenuItem("Enable Pattern Table Viewer", NULL, &m_bShowPatternTableViewer);
 
             ImGui::EndMenu();
         }

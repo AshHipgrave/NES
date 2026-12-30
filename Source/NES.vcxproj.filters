@@ -150,6 +150,9 @@
     <ClCompile Include="UI\Screen.cpp">
       <Filter>Source Files\UI</Filter>
     </ClCompile>
+    <ClCompile Include="UI\PatternTableViewer.cpp">
+      <Filter>Source Files\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Core\Core.h">
@@ -270,6 +273,9 @@
       <Filter>Header Files\Types</Filter>
     </ClInclude>
     <ClInclude Include="UI\Screen.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\PatternTableViewer.h">
       <Filter>Header Files\UI</Filter>
     </ClInclude>
   </ItemGroup>

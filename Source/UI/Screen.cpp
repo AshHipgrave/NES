@@ -26,8 +26,8 @@ Screen::Screen(SDL_Renderer* InRenderer)
 
 void Screen::Update(const std::span<const uint16_t> InFrameBuffer)
 {
-    void* pixelBuffer = nullptr;
     int pitch = 0;
+    void* pixelBuffer = nullptr;
 
     if (m_pRenderTexture == nullptr || ::SDL_LockTexture(m_pRenderTexture.get(), nullptr, &pixelBuffer, &pitch) != 0)
     {
@@ -95,7 +95,7 @@ uint32_t Screen::ConvertPixel(const uint16_t InPixel)
         green *= k_Attenuation;
     }
 
-    if (bEmphasizeRed || bEmphasizeBlue)
+    if (bEmphasizeRed || bEmphasizeGreen)
     {
         blue *= k_Attenuation;
     }

@@ -6,12 +6,12 @@
 #include <span>
 #include <string>
 
+class Bus;
+union SDL_Event;
 struct SDL_Window;
 struct SDL_Renderer;
-union SDL_Event;
-
-class Bus;
 struct MemoryEditor;
+class PatternTableViewer;
 
 struct ErrorDialog
 {
@@ -56,8 +56,9 @@ private:
 
     // Toggles
     bool m_bShowLoadROMDialog = false;
-    bool m_bShowCpuStatusOverlay = false;
     bool m_bShowImGuiDemoWindow = false;
+    bool m_bShowCpuStatusOverlay = false;
+    bool m_bShowPatternTableViewer = false;
 
     // Memory Viewers
     bool m_bShowProgramROMViewer = false;
@@ -75,4 +76,6 @@ private:
     std::unique_ptr<MemoryEditor> m_pOAMDataMemoryViewer;
     std::unique_ptr<MemoryEditor> m_pCharacterMemoryViewer;
     std::unique_ptr<MemoryEditor> m_pNametableMemoryViewer;
+
+    std::unique_ptr<PatternTableViewer> m_pPatternTableViewer;
 };
