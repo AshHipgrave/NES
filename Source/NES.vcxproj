@@ -43,13 +43,13 @@
     <OutDir>$(SolutionDir)\Build\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)Intermediates\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
     <ExternalIncludePath>$(SolutionDir)ThirdParty\spdlog-1.14.1\include;$(SolutionDir)ThirdParty\SDL2-2.30.10\include;$(ExternalIncludePath)</ExternalIncludePath>
-    <LibraryPath>$(SolutionDir)ThirdParty\spdlog-1.14.1\lib\$(Configuration)\$(Platform);$(SolutionDir)ThirdParty\SDL2-2.30.10\lib\$(Platform);$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(SolutionDir)ThirdParty\SDL2-2.30.10\lib\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)\Build\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)Intermediates\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
     <ExternalIncludePath>$(SolutionDir)ThirdParty\spdlog-1.14.1\include;$(SolutionDir)ThirdParty\SDL2-2.30.10\include;$(ExternalIncludePath)</ExternalIncludePath>
-    <LibraryPath>$(SolutionDir)ThirdParty\spdlog-1.14.1\lib\$(Configuration)\$(Platform);$(SolutionDir)ThirdParty\SDL2-2.30.10\lib\$(Platform);$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(SolutionDir)ThirdParty\SDL2-2.30.10\lib\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Label="Vcpkg">
     <VcpkgEnabled>false</VcpkgEnabled>
@@ -71,7 +71,7 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;spdlogd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>XCOPY "$(SolutionDir)ThirdParty\SDL2-2.30.10\lib\$(Platform)\SDL2.dll" "$(OutDir)SDL2.dll" /-I /R /Y </Command>
@@ -98,7 +98,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;spdlog.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>XCOPY "$(SolutionDir)ThirdParty\SDL2-2.30.10\lib\$(Platform)\SDL2.dll" "$(OutDir)SDL2.dll" /-I /R /Y </Command>
