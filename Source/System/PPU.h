@@ -46,6 +46,16 @@ public:
 private:
     uint8_t InternalReadData(const uint16_t InAddress);
     void InternalWriteData(const uint8_t InData, const uint16_t InAddress);
+
+    uint8_t FetchMemory(const uint16_t InAddress);
+
+    bool IsRenderingEnabled() const;
+    bool IsPreRenderLine() const;
+    bool IsFetchingScanline() const;
+
+    void IncrementVRAMAddress();
+    void IncrementCoarseX();
+    void IncrementY();
     
     void ConfigureMirroring(const EMirrorMode InMirroringMode);
 

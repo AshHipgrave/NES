@@ -78,6 +78,11 @@ void PPU::Tick()
 
     m_CurrentCycle++;
 
+    if (m_CurrentCycle == 340 && m_bEvenOddFlag && IsPreRenderLine() && IsRenderingEnabled())
+    {
+        m_CurrentCycle++;
+    }
+    
     if (m_CurrentCycle == 341)
     {
         m_CurrentCycle = 0;
@@ -179,12 +184,8 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         case 0x0007:
         {
             InternalWriteData(InData, m_Registers.VRAMAddress);
-
-            const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(EPPUControlFlags::VRAMIncrement);
-            const uint8_t incrementAmount = bIsInVerticalIncrementMode ? 32 : 1;
-
-            m_Registers.VRAMAddress = (m_Registers.VRAMAddress + incrementAmount) & 0x7FFF;
-
+            IncrementVRAMAddress();
+            
             break;
         }
         default:
@@ -217,10 +218,7 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
         {
             m_OpenBus = InternalReadData(m_Registers.VRAMAddress);
 
-            const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(EPPUControlFlags::VRAMIncrement);
-            const uint8_t incrementAmount = bIsInVerticalIncrementMode ? 32 : 1;
-
-            m_Registers.VRAMAddress = (m_Registers.VRAMAddress + incrementAmount) & 0x7FFF;
+            IncrementVRAMAddress();
 
             return m_OpenBus;
         }
@@ -249,7 +247,7 @@ uint8_t PPU::PeekData(const uint16_t InAddress) const
 
             if (address >= 0x3F00)
             {
-                return (m_OpenBus & 0xC0) | m_PaletteTable[GetPaletteIndex(address)];
+                return (m_OpenBus & 0xC0) | (m_PaletteTable[GetPaletteIndex(address)] & m_ColourMask);
             }
 
             return m_LastReadBuffer;
@@ -306,13 +304,7 @@ uint8_t PPU::InternalReadData(const uint16_t InAddress)
     const uint16_t address = InAddress & 0x3FFF;
     const uint8_t bufferedData = m_LastReadBuffer;
 
-    if (address <= 0x1FFF)
-    {
-        m_LastReadBuffer = m_pCartridge->ReadCharacterData(address);
-        return bufferedData;
-    }
-
-    m_LastReadBuffer = m_pNametablePointers[(address >> 10) & 0x03][address & 0x03FF];
+    m_LastReadBuffer = FetchMemory(address);
 
     if (address >= 0x3F00)
     {
@@ -338,6 +330,90 @@ void PPU::InternalWriteData(const uint8_t InData, const uint16_t InAddress)
     {
         m_pCartridge->WriteCharacterData(InData, address);
     }
+}
+
+uint8_t PPU::FetchMemory(const uint16_t InAddress)
+{
+    const uint16_t address = InAddress & 0x3FFF;
+
+    if (address <= 0x1FFF)
+    {
+        return m_pCartridge->ReadCharacterData(address);
+    }
+
+    return m_pNametablePointers[(address >> 10) & 0x03][address & 0x03FF];
+}
+
+bool PPU::IsRenderingEnabled() const
+{
+    return m_Registers.IsFlagSet(EPPUMaskFlags::EnableBackgroundRendering) || 
+           m_Registers.IsFlagSet(EPPUMaskFlags::EnableSpriteRendering);
+}
+
+bool PPU::IsPreRenderLine() const
+{
+    return m_ScanLine == 261;
+}
+
+bool PPU::IsFetchingScanline() const
+{
+    return (m_ScanLine < k_ScreenHeight || IsPreRenderLine()) && IsRenderingEnabled();
+}
+
+void PPU::IncrementVRAMAddress()
+{
+    if (IsFetchingScanline())
+    {
+        IncrementCoarseX();
+        IncrementY();
+
+        return;
+    }
+
+    const bool bIsInVerticalIncrementMode = m_Registers.IsFlagSet(EPPUControlFlags::VRAMIncrement);
+
+    const uint8_t incrementAmount = bIsInVerticalIncrementMode ? 32 : 1;
+
+    m_Registers.VRAMAddress = (m_Registers.VRAMAddress + incrementAmount) & 0x7FFF;
+}
+
+void PPU::IncrementCoarseX()
+{
+    if ((m_Registers.VRAMAddress & 0x001F) == 31)
+    {
+        // Wrap to the first tile of next nametable
+        m_Registers.VRAMAddress &= ~0x001F;
+        m_Registers.VRAMAddress ^=  0x0400;
+    }
+    else
+    {
+        m_Registers.VRAMAddress++;
+    }
+}
+
+void PPU::IncrementY()
+{
+    if ((m_Registers.VRAMAddress & 0x7000) != 0x7000)
+    {
+        m_Registers.VRAMAddress += 0x1000;
+        return;
+    }
+
+    m_Registers.VRAMAddress &= ~0x7000;
+
+    uint16_t tileRow = (m_Registers.VRAMAddress >> 5) & 0x001F;
+
+    if (tileRow == 29)
+    {
+        tileRow = 0;
+        m_Registers.VRAMAddress ^= 0x0800;
+    }
+    else
+    {
+        tileRow = (tileRow + 1) & 0x001F;
+    }
+
+    m_Registers.VRAMAddress = (m_Registers.VRAMAddress & ~0x03E0) | (tileRow << 5);
 }
 
 void PPU::ConfigureMirroring(const EMirrorMode InMirroringMode)
