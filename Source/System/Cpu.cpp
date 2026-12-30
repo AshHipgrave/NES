@@ -65,7 +65,7 @@ void Cpu::Reset()
 #else
     m_Registers.ProgramCounter = 0xC000;
 
-    EMULATOR_LOG_WARN("Running with trace level logging. Performance will be approx 3% that of a real NES");
+    EMULATOR_LOG_INFO("Running in nestest headless mode. The CPU will start at C000 instead of the using the reset vector");
 #endif
 
     m_CycleCount += 7;
@@ -1377,8 +1377,5 @@ uint16_t Cpu::GetAddressByAddressingMode(const EAddressingMode InAddressingMode,
         }
     }
 
-    EMULATOR_LOG_ERROR("Error: Unimplemented address mode!");
-    EMULATOR_DEBUG_BREAK();
-
-    return 0;
+    EMULATOR_LOG_FATAL("Invalid or unknown address mode!");
 }

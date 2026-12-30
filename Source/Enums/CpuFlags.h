@@ -41,7 +41,6 @@ enum class ECpuFlag : uint8_t
     /**
     * Used during arithmetic operations if the result yeilded an invalid 2's compliment result.
     * For example, adding two positive numbers and ending up with a negative result (e.g. 64 + 64 = -128).
-    * This is determined by looking at the carry between bits 6 and 8 and between bit 7 and the carry flag.
     */
     Overflow = 6,
 

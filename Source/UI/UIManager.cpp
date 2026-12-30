@@ -27,12 +27,14 @@ namespace
     constexpr LogLevelOption k_LogLevelOptions[] =
     {
         { "Off",     ELogLevel::Off     },
+
+#if EMULATOR_DEBUG_BUILD
         { "Trace",   ELogLevel::Trace   },
         { "Debug",   ELogLevel::Debug   },
+#endif
         { "Info",    ELogLevel::Info    },
         { "Warning", ELogLevel::Warning },
-        { "Error",   ELogLevel::Error   },
-        { "Fatal",   ELogLevel::Fatal   },
+        { "Error",   ELogLevel::Error   }
     };
 }
 
@@ -129,7 +131,7 @@ void UIManager::Draw()
             DrawMemoryView(*m_pProgramRAMViewer, "Program RAM", cartridge->GetProgramRAM(), m_bShowProgramRAMViewer);
 
         if (m_bShowCharacterMemoryViewer)
-            DrawMemoryView(*m_pCharacterMemoryViewer, "Character RAM", cartridge->GetCharacterMemory(), m_bShowCharacterMemoryViewer);
+            DrawMemoryView(*m_pCharacterMemoryViewer, "Character Memory", cartridge->GetCharacterMemory(), m_bShowCharacterMemoryViewer);
 
         if (m_bShowOAMDataMemoryViewer)
             DrawMemoryView(*m_pOAMDataMemoryViewer, "OAM Data", ppu->GetOAMData(), m_bShowOAMDataMemoryViewer);
@@ -206,7 +208,7 @@ void UIManager::DrawMainMenu()
             ImGui::MenuItem("Enable Work RAM Viewer", NULL, &m_bShowWorkRAMMemoryViewer);
             ImGui::MenuItem("Enable Program RAM Viewer", NULL, &m_bShowProgramRAMViewer);
             ImGui::MenuItem("Enable Program ROM Viewer", NULL, &m_bShowProgramROMViewer);
-            ImGui::MenuItem("Enable Character RAM Viewer", NULL, &m_bShowCharacterMemoryViewer);
+            ImGui::MenuItem("Enable Character Memory Viewer", NULL, &m_bShowCharacterMemoryViewer);
 
             ImGui::Separator();
 

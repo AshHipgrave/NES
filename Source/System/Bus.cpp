@@ -51,6 +51,8 @@ bool Bus::LoadCartridge(const std::string& InFileName, std::string& OutError)
         m_pPPU->Tick();
     }
 
+    EMULATOR_LOG_INFO("Succesfully loaded '{}'", InFileName);
+
     return true;
 }
 
@@ -102,7 +104,7 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     {
         // TODO: Add APU support
         
-        //EMULATOR_LOG_DEBUG("Attempting to write to APU registers. This has not been implemented yet!");
+        EMULATOR_LOG_WARN_ONCE(InAddress, "Attempting to write to APU register {:04X}. This has not been implemented yet!", InAddress);
     }
     else if (InAddress == 0x4014)
     {
@@ -119,7 +121,7 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     {
         // TODO: Add IO support
         
-        //EMULATOR_LOG_DEBUG("Attempting to write to I/O registers. This has not been implemented yet!");
+        EMULATOR_LOG_WARN_ONCE(InAddress, "Attempting to write to I/O register {:04X}. This has not been implemented yet!", InAddress);
     }
     else if (InAddress >= 0x4018 && InAddress <= 0x401F)
     {
@@ -131,7 +133,7 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
     }
     else
     {
-        EMULATOR_LOG_DEBUG("Ignored write to invalid memory location {:04X}", InAddress);
+        EMULATOR_LOG_WARN_ONCE(InAddress, "Ignored write to invalid memory location {:04X}", InAddress);
     }
 }
 
@@ -182,7 +184,7 @@ uint8_t Bus::ReadDeviceMemory(const uint16_t InAddress)
     }
     else
     {
-        EMULATOR_LOG_DEBUG("Ignored read from invalid memory location {:04X}", InAddress);
+        EMULATOR_LOG_WARN_ONCE(InAddress, "Ignored read from invalid memory location {:04X}", InAddress);
 
         return m_LastBusData;
     }
@@ -203,8 +205,7 @@ uint8_t Bus::PeekData(const uint16_t InAddress) const
         return m_pCartridge->ReadProgramData(InAddress);
     }
 
-    // Disabled for now as this will be spammy, once the below is implemented this can be restored
-    //EMULATOR_LOG_WARN("Attempting to peek address {:04X} which corresponds to an unsupported feature", InAddress);
+    EMULATOR_LOG_WARN_ONCE(InAddress, "Attempting to peek address {:04X} which corresponds to an unsupported feature", InAddress);
 
     // TODO: Read APU, IO, mapper etc addressess when implemented
     return 0xFF;
@@ -237,6 +238,10 @@ bool Bus::GetIsSingleStepEnabled() const
 
 void Bus::SetSingleStepModeEnabled(const bool bInIsEnabled)
 {
+    if (bInIsEnabled == m_bEnableSingleStepMode) return;
+
+    EMULATOR_LOG_INFO("Toggle single-step mode: {}", bInIsEnabled);
+
     m_bEnableSingleStepMode = bInIsEnabled;
 }
 

@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <cstdint>
 #include <memory>
+#include <bitset>
 #include <spdlog/logger.h>
 
 #include "Core/Core.h"
@@ -17,8 +18,7 @@ enum class ELogLevel : uint8_t
     Debug,
     Info,
     Warning,
-    Error,
-    Fatal
+    Error
 };
 
 class Log
@@ -73,3 +73,15 @@ private:
         std::exit(EXIT_FAILURE);                               \
     }                                                          \
     while (0)
+
+#define EMULATOR_LOG_WARN_ONCE(InAddress, ...)                 \
+    do                                                         \
+    {                                                          \
+        static std::bitset<0x10000> loggedAddresses;           \
+                                                               \
+        if (loggedAddresses.test(InAddress) == false)          \
+        {                                                      \
+            loggedAddresses.set(InAddress);                    \
+            EMULATOR_LOG_WARN(__VA_ARGS__);                    \
+        }                                                      \
+    } while (0)

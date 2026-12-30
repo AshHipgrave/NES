@@ -45,7 +45,6 @@ spdlog::level::level_enum Log::ToSpdLogEnum(const ELogLevel InLogLevel) const
         case ELogLevel::Info:    return spdlog::level::info;
         case ELogLevel::Warning: return spdlog::level::warn;
         case ELogLevel::Error:   return spdlog::level::err;
-        case ELogLevel::Fatal:   return spdlog::level::critical;
     }
 
     return spdlog::level::off;
@@ -61,7 +60,6 @@ ELogLevel Log::FromSpdLogEnum(const spdlog::level::level_enum InLogLevel) const
         case spdlog::level::info:     return ELogLevel::Info;
         case spdlog::level::warn:     return ELogLevel::Warning;
         case spdlog::level::err:      return ELogLevel::Error;
-        case spdlog::level::critical: return ELogLevel::Fatal;
     }
 
     return ELogLevel::Off;

@@ -190,7 +190,7 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         }
         default:
         {
-            EMULATOR_LOG_DEBUG("Ignored write to invalid PPU register address {}", InAddress);
+            EMULATOR_LOG_WARN_ONCE(InAddress, "Ignored write to invalid PPU register address {:04X}", InAddress);
         }
     }
 }
@@ -227,7 +227,7 @@ uint8_t PPU::ReadData(const uint16_t InAddress)
         }
     }
 
-    EMULATOR_LOG_DEBUG("Ignored read from invalid PPU register address {}", InAddress);
+    EMULATOR_LOG_WARN_ONCE(InAddress, "Ignored read from invalid PPU register address {:04X}", InAddress);
 
     return m_OpenBus;
 }

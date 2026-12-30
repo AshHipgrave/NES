@@ -58,7 +58,7 @@ std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName
 
     if (programROMSize == 0)
     {
-        OutError = "It does not contain any program ROM data";
+        OutError = "It does not contain any program ROM data.";
         return nullptr;
     }
 
@@ -106,7 +106,7 @@ std::unique_ptr<Cartridge> Cartridge::LoadFromFile(const std::string& InFileName
 
     if (!romFile)
     {
-        OutError = "It's size does not match the stated size in the header";
+        OutError = "Its size does not match the stated size in the header.";
         return nullptr;
     }
 

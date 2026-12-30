@@ -43,7 +43,7 @@ private:
 
     std::vector<TraceRecord> m_Records;
 
-    static constexpr size_t k_BufferCapacity = 1024 * 1024;
+    static constexpr size_t k_BufferCapacity = 50000;
 };
 
 #if EMULATOR_DEBUG_BUILD

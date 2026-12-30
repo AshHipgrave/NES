@@ -35,7 +35,7 @@ public:
     bool LoadCartridge(const std::string& InFileName, std::string& OutError);
 
     /**
-     * Executes a single clock cycle
+     * Executes a single CPU instruction and advances the PPU
      */
     void Tick();
 
