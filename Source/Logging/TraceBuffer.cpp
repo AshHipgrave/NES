@@ -277,8 +277,7 @@ void TraceBuffer::WriteToFile(const std::string& InFileName)
         return;
     }
 
-    constexpr size_t k_MaxLines = 50000;
-    const size_t lineCount = std::min({ m_RecordCount, k_BufferCapacity, k_MaxLines });
+    const size_t lineCount = std::min(m_RecordCount, k_BufferCapacity);
 
     for (size_t i = m_RecordCount - lineCount; i < m_RecordCount; i++)
     {
