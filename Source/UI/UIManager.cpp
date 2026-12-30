@@ -46,8 +46,6 @@ UIManager::UIManager(Bus& InDataBus)
     m_bShowProgramRAMViewer = true;
     m_bShowWorkRAMMemoryViewer = true;
     m_bShowCharacterMemoryViewer = true;
-
-    m_bEnableSingleStepMode = true;
 #endif
 }
 
@@ -113,8 +111,6 @@ void UIManager::Draw()
 
     if (m_bShowLoadROMDialog)
         DrawLoadROMDialog();
-
-    m_DataBus.SetSingleStepModeEnabled(m_bEnableSingleStepMode);
 
     if (m_bShowWorkRAMMemoryViewer)
         DrawMemoryView(*m_pWorkRAMViewer, "Work RAM", m_DataBus.GetMemory()->GetData(), m_bShowWorkRAMMemoryViewer);
@@ -201,7 +197,13 @@ void UIManager::DrawMainMenu()
 
         if (ImGui::BeginMenu("Debug"))
         {
-            ImGui::MenuItem("Enable Single-Step Mode", NULL, &m_bEnableSingleStepMode);
+            const bool bIsSingleStepEnabled = m_DataBus.GetIsSingleStepEnabled();
+
+            if (ImGui::MenuItem("Enable Single-Step Mode", NULL, bIsSingleStepEnabled))
+            {
+                m_DataBus.SetSingleStepModeEnabled(!bIsSingleStepEnabled);
+            }
+
             ImGui::MenuItem("Enable CPU Status Overlay", NULL, &m_bShowCpuStatusOverlay);
             ImGui::Separator();
 

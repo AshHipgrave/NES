@@ -57,7 +57,6 @@ private:
     // Toggles
     bool m_bShowLoadROMDialog = false;
     bool m_bShowCpuStatusOverlay = false;
-    bool m_bEnableSingleStepMode = false;
     bool m_bShowImGuiDemoWindow = false;
 
     // Memory Viewers
