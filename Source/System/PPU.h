@@ -62,6 +62,9 @@ private:
     void SetMask(const uint8_t InData);
 
     void DrawPixel();
+    void DrawBackground();
+
+    void LoadBackgroundShifters();
 
 public:
     static constexpr int k_ScreenWidth = 256;
@@ -78,6 +81,17 @@ private:
     uint16_t m_EmphasisBits = 0;
 
     PPURegisters m_Registers;
+
+    uint8_t m_NextTileIndex = 0;
+    uint8_t m_NextTilePalette = 0;
+    uint8_t m_NextTileLow = 0;
+    uint8_t m_NextTileHigh = 0;
+
+    uint16_t m_PatternShifterLow = 0;
+    uint16_t m_PatternShifterHigh = 0;
+
+    uint16_t m_PaletteShifterLow = 0;
+    uint16_t m_PaletteShifterHigh = 0;
 
     std::array<uint8_t, 256> m_OAMData;
     std::array<uint8_t, 32> m_PaletteTable;

@@ -57,6 +57,11 @@ void PPU::Reset()
 
 void PPU::Tick()
 {
+    if (IsFetchingScanline())
+    {
+        DrawBackground();
+    }
+
     if (m_ScanLine < k_ScreenHeight && m_CurrentCycle >= 1 && m_CurrentCycle <= k_ScreenWidth)
     {
         DrawPixel();
@@ -460,7 +465,111 @@ void PPU::DrawPixel()
 {
     const int x = m_CurrentCycle - 1;
 
-    const uint16_t paletteIndex = 0;
+    uint8_t backgroundPixel = 0;
+
+    if (m_Registers.IsFlagSet(EPPUMaskFlags::EnableBackgroundRendering) && (x >= 8 || m_Registers.IsFlagSet(EPPUMaskFlags::ShowBackgroundLeftMost)))
+    {
+        const int bit = 15 - m_Registers.FineXScroll;
+        const uint8_t pixel = static_cast<uint8_t>((((m_PatternShifterHigh >> bit) & 0x01) << 1) |
+                                                    ((m_PatternShifterLow  >> bit) & 0x01));
+
+        if (pixel != 0)
+        {
+            backgroundPixel = static_cast<uint8_t>((((m_PaletteShifterHigh >> bit) & 0x01) << 3) |
+                (((m_PaletteShifterLow >> bit) & 0x01) << 2) | pixel);
+        }
+    }
+
+    const uint16_t paletteIndex = backgroundPixel;
 
     m_FrameBuffer[m_ScanLine * k_ScreenWidth + x] = m_EmphasisBits | (m_PaletteTable[GetPaletteIndex(paletteIndex)] & m_ColourMask);
+}
+
+void PPU::DrawBackground()
+{
+    const uint16_t dot = m_CurrentCycle;
+
+    if ((dot >= 2 && dot <= 257) || (dot >= 322 && dot <= 337))
+    {
+        m_PaletteShifterLow  <<= 1;
+        m_PaletteShifterHigh <<= 1;
+
+        m_PatternShifterLow  <<= 1;
+        m_PatternShifterHigh <<= 1;
+    }
+
+    if ((dot >= 1 && dot <= 256) || (dot >= 321 && dot <= 336))
+    {
+        const uint16_t vRegister = m_Registers.VRAMAddress;
+
+        switch (dot & 0x07)
+        {
+            case 0:
+            {
+                IncrementCoarseX();
+                break;
+            }
+            case 1:
+            {
+                LoadBackgroundShifters();
+
+                m_NextTileIndex = FetchMemory(0x2000 | (vRegister & 0x0FFF));
+
+                break;
+            }
+            case 3:
+            {
+                const uint8_t attributes = FetchMemory(0x23C0 | (vRegister & 0x0C00) | ((vRegister >> 4) & 0x38) | ((vRegister >> 2) & 0x07));
+                const uint8_t shift = ((vRegister >> 4) & 0x04) | (vRegister & 0x02);
+
+                m_NextTilePalette = (attributes >> shift) & 0x03;
+
+                break;
+            }
+            case 5:
+            case 7:
+            {
+                const uint16_t table = m_Registers.IsFlagSet(EPPUControlFlags::BackgroundPatternTableAddress) ? 0x1000 : 0x0000;
+                const uint16_t address = table | (m_NextTileIndex << 4) | (vRegister >> 12);
+
+                if ((dot & 0x07) == 5)
+                {
+                    m_NextTileLow = FetchMemory(address);
+                }
+                else
+                {
+                    m_NextTileHigh = FetchMemory(address | 0x08);
+                }
+                break;
+            }
+        }
+    }
+
+    if (dot == 256)
+    {
+        IncrementY();
+    }
+    else if (dot == 257)
+    {
+        LoadBackgroundShifters();
+
+        m_Registers.VRAMAddress = (m_Registers.VRAMAddress & ~0x041F) | (m_Registers.TempVRAMAddress & 0x041F);
+    }
+    else if (dot == 337)
+    {
+        LoadBackgroundShifters();
+    }
+    else if (IsPreRenderLine() && dot >= 280 && dot <= 304)
+    {
+        m_Registers.VRAMAddress = (m_Registers.VRAMAddress & ~0x7BE0) | (m_Registers.TempVRAMAddress & 0x7BE0);
+    }
+}
+
+void PPU::LoadBackgroundShifters()
+{
+    m_PatternShifterLow  = (m_PatternShifterLow  & 0xFF00) | m_NextTileLow;
+    m_PatternShifterHigh = (m_PatternShifterHigh & 0xFF00) | m_NextTileHigh;
+
+    m_PaletteShifterLow  = (m_PaletteShifterLow & 0xFF00)  | ((m_NextTilePalette & 0x01) ? 0xFF : 0x00);
+    m_PaletteShifterHigh = (m_PaletteShifterHigh & 0xFF00) | ((m_NextTilePalette & 0x02) ? 0xFF : 0x00);
 }
