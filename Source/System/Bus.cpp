@@ -51,7 +51,7 @@ bool Bus::LoadCartridge(const std::string& InFileName, std::string& OutError)
         m_pPPU->Tick();
     }
 
-    EMULATOR_LOG_INFO("Succesfully loaded '{}'", InFileName);
+    EMULATOR_LOG_INFO("Successfully loaded '{}'", InFileName);
 
     return true;
 }

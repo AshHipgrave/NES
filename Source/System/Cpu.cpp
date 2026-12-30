@@ -65,7 +65,7 @@ void Cpu::Reset()
 #else
     m_Registers.ProgramCounter = 0xC000;
 
-    EMULATOR_LOG_INFO("Running in nestest headless mode. The CPU will start at C000 instead of the using the reset vector");
+    EMULATOR_LOG_INFO("Running in nestest headless mode. The CPU will start at C000 instead of using the reset vector");
 #endif
 
     m_CycleCount += 7;
