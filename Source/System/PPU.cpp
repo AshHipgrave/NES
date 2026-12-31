@@ -7,6 +7,9 @@
 #include "Enums/MirrorMode.h"
 #include "System/Cartridge.h"
 
+constexpr uint8_t k_SpriteZero = 0x40;
+constexpr uint8_t k_SpriteBehindBackground = 0x20;
+
 PPU::PPU(Bus& InDataBus)
     : m_DataBus(InDataBus)
 {
@@ -60,6 +63,7 @@ void PPU::Tick()
     if (IsFetchingScanline())
     {
         DrawBackground();
+        DrawSprites();
     }
 
     if (m_ScanLine < k_ScreenHeight && m_CurrentCycle >= 1 && m_CurrentCycle <= k_ScreenWidth)
@@ -149,7 +153,10 @@ void PPU::WriteData(const uint8_t InData, const uint16_t InAddress)
         }
         case 0x0004:
         {
-            m_OAMData[m_Registers.OAMAddress++] = InData;
+            const bool bIsAttributeByte = (m_Registers.OAMAddress & 0x03) == 2;
+
+            m_OAMData[m_Registers.OAMAddress++] = bIsAttributeByte ? (InData & 0xE3) : InData;
+
             break;
         }
         case 0x0005:
@@ -466,6 +473,7 @@ void PPU::DrawPixel()
     const int x = m_CurrentCycle - 1;
 
     uint8_t backgroundPixel = 0;
+    uint8_t spritePixel = 0;
 
     if (m_Registers.IsFlagSet(EPPUMaskFlags::EnableBackgroundRendering) && (x >= 8 || m_Registers.IsFlagSet(EPPUMaskFlags::ShowBackgroundLeftMost)))
     {
@@ -480,7 +488,26 @@ void PPU::DrawPixel()
         }
     }
 
-    const uint16_t paletteIndex = backgroundPixel;
+    if (m_Registers.IsFlagSet(EPPUMaskFlags::EnableSpriteRendering) && (x >= 8 || m_Registers.IsFlagSet(EPPUMaskFlags::ShowSpritesLeftMode)))
+    {
+        spritePixel = m_SpriteLine[x];
+    }
+
+    if ((spritePixel & k_SpriteZero) != 0 && backgroundPixel != 0 && x != 255)
+    {
+        m_Registers.SetFlag(EPPUStatusFlag::SpriteZeroHit, true);
+    }
+
+    uint16_t paletteIndex = backgroundPixel;
+
+    if (spritePixel != 0 && (backgroundPixel == 0 || (spritePixel & k_SpriteBehindBackground) == 0))
+    {
+        paletteIndex = spritePixel & 0x1F;
+    }
+    else if (IsRenderingEnabled() == false && (m_Registers.VRAMAddress & 0x3F00) == 0x3F00)
+    {
+        paletteIndex = m_Registers.VRAMAddress & 0x1F;
+    }
 
     m_FrameBuffer[m_ScanLine * k_ScreenWidth + x] = m_EmphasisBits | (m_PaletteTable[GetPaletteIndex(paletteIndex)] & m_ColourMask);
 }
@@ -565,6 +592,26 @@ void PPU::DrawBackground()
     }
 }
 
+void PPU::DrawSprites()
+{
+    if (m_CurrentCycle < 257 || m_CurrentCycle > 320)
+    {
+        return;
+    }
+
+    m_Registers.OAMAddress = 0;
+
+    if (m_CurrentCycle == 257)
+    {
+        EvaluateSprites();
+    }
+
+    if ((m_CurrentCycle & 0x07) == 0)
+    {
+        FetchSprite((m_CurrentCycle - 257) / 8);
+    }
+}
+
 void PPU::LoadBackgroundShifters()
 {
     m_PatternShifterLow  = (m_PatternShifterLow  & 0xFF00) | m_NextTileLow;
@@ -572,4 +619,102 @@ void PPU::LoadBackgroundShifters()
 
     m_PaletteShifterLow  = (m_PaletteShifterLow & 0xFF00)  | ((m_NextTilePalette & 0x01) ? 0xFF : 0x00);
     m_PaletteShifterHigh = (m_PaletteShifterHigh & 0xFF00) | ((m_NextTilePalette & 0x02) ? 0xFF : 0x00);
+}
+
+void PPU::EvaluateSprites()
+{
+    m_SpriteCount = 0;
+    m_SpriteLine.fill(0);
+
+    if (IsPreRenderLine())
+    {
+        return;
+    }
+
+    const int spriteHeight = m_Registers.IsFlagSet(EPPUControlFlags::SpriteSize) ? 16 : 8;
+
+    for (int i = 0; i < 64; i++)
+    {
+        const uint8_t* sprite = &m_OAMData[i * 4];
+
+        const int row = m_ScanLine - sprite[0];
+
+        if (row < 0 || row >= spriteHeight)
+        {
+            continue;
+        }
+
+        if (m_SpriteCount == 8)
+        {
+            m_Registers.SetFlag(EPPUStatusFlag::SpriteOverflow, true);
+            break;
+        }
+
+        SpriteSlot& slot = m_SpriteSlots[m_SpriteCount++];
+        slot.Row = static_cast<uint8_t>(row);
+        slot.Tile = sprite[1];
+        slot.Attributes = sprite[2];
+        slot.X = sprite[3];
+        slot.bIsZeroSprite = i == 0;
+    }
+}
+
+void PPU::FetchSprite(const int InSlot)
+{
+    const bool bIsTallSprite = m_Registers.IsFlagSet(EPPUControlFlags::SpriteSize);
+
+    const SpriteSlot slot = InSlot < m_SpriteCount ? m_SpriteSlots[InSlot] : SpriteSlot{ 0, 0xFF, 0, 0xFF, false };
+
+    const bool bIsFlippedX = (slot.Attributes & 0x40) != 0;
+    const bool bIsFlippedY = (slot.Attributes & 0x80) != 0;
+
+    uint16_t row = slot.Row;
+    uint16_t address = 0;
+
+    if (bIsTallSprite)
+    {
+        row = bIsFlippedY ? 15 - row : row;
+
+        address = ((slot.Tile & 0x01) << 12) | ((slot.Tile & 0xFE) << 4) | ((row & 0x08) << 1) | (row & 0x07);
+    }
+    else
+    {
+        row = bIsFlippedY ? 7 - row : row;
+
+        address = (m_Registers.IsFlagSet(EPPUControlFlags::SpritePatternTableAddress) ? 0x1000 : 0x0000) | (slot.Tile << 4) | row;
+    }
+
+    const uint8_t patternLow  = FetchMemory(address);
+    const uint8_t patternHigh = FetchMemory(address | 0x08);
+
+    if (InSlot >= m_SpriteCount)
+    {
+        return;
+    }
+
+    for (int i = 0; i < 8 && slot.X + i < k_ScreenWidth; i++)
+    {
+        const int bit = bIsFlippedX ? i : 7 - i;
+
+        const uint8_t pixel = static_cast<uint8_t>((((patternHigh >> bit) & 0x01) << 1) | ((patternLow >> bit) & 0x01));
+
+        uint8_t& linePixel = m_SpriteLine[slot.X + i];
+
+        if (pixel == 0 || linePixel != 0)
+        {
+            continue;
+        }
+
+        linePixel = 0x10 | ((slot.Attributes & 0x03) << 2) | pixel;
+
+        if (slot.Attributes & 0x20)
+        {
+            linePixel |= k_SpriteBehindBackground;
+        }
+
+        if (slot.bIsZeroSprite)
+        {
+            linePixel |= k_SpriteZero;
+        }
+    }
 }

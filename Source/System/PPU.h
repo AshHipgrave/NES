@@ -4,6 +4,7 @@
 #include <array>
 #include <span>
 
+#include "Types/SpriteSlot.h"
 #include "Types/PPURegisters.h"
 
 class Bus;
@@ -63,14 +64,20 @@ private:
 
     void DrawPixel();
     void DrawBackground();
+    void DrawSprites();
 
     void LoadBackgroundShifters();
+
+    void EvaluateSprites();
+    void FetchSprite(const int InSlot);
 
 public:
     static constexpr int k_ScreenWidth = 256;
     static constexpr int k_ScreenHeight = 240;
 
 private:
+    int m_SpriteCount = 0;
+
     uint16_t m_ScanLine;
     uint16_t m_CurrentCycle;
 
@@ -98,6 +105,9 @@ private:
 
     std::array<uint8_t, 4096> m_NametableVRAM;
     std::array<uint8_t*, 4> m_pNametablePointers;
+
+    std::array<SpriteSlot, 8> m_SpriteSlots = {};
+    std::array<uint8_t, k_ScreenWidth> m_SpriteLine = {};
 
     std::array<uint16_t, k_ScreenWidth* k_ScreenHeight> m_FrameBuffer = {};
 

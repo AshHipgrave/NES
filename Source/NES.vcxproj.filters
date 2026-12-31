@@ -278,5 +278,8 @@
     <ClInclude Include="UI\PatternTableViewer.h">
       <Filter>Header Files\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Types\SpriteSlot.h">
+      <Filter>Header Files\Types</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
