@@ -45,9 +45,6 @@ UIManager::UIManager(Bus& InDataBus)
 {
 #if EMULATOR_DEBUG_BUILD
     m_bShowCpuStatusOverlay = true;
-    m_bShowProgramRAMViewer = true;
-    m_bShowWorkRAMMemoryViewer = true;
-    m_bShowCharacterMemoryViewer = true;
 #endif
 }
 

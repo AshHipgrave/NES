@@ -135,10 +135,6 @@ bool Emulator::Init()
     m_pDataBus = std::make_unique<Bus>();
     m_pDataBus->InitDevices();
 
-#if EMULATOR_DEBUG_BUILD
-    m_pDataBus->SetSingleStepModeEnabled(true);
-#endif
-
     m_pUIManager = std::make_unique<UIManager>(*m_pDataBus);
 
     if (InitSDL())

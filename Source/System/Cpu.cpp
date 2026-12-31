@@ -57,16 +57,10 @@ void Cpu::Reset()
 
     m_Registers.StackPointer = 0xFD;
 
-#if !EMULATOR_RUN_NES_TEST_ROM
     const uint8_t newLow = m_DataBus.ReadData(0xFFFC);
     const uint8_t newHigh = m_DataBus.ReadData(0xFFFD);
 
     m_Registers.ProgramCounter = Utils::MakeWord(newLow, newHigh);
-#else
-    m_Registers.ProgramCounter = 0xC000;
-
-    EMULATOR_LOG_INFO("Running in nestest headless mode. The CPU will start at C000 instead of using the reset vector");
-#endif
 
     m_CycleCount += 7;
 }
