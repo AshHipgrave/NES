@@ -153,6 +153,9 @@
     <ClCompile Include="UI\PatternTableViewer.cpp">
       <Filter>Source Files\UI</Filter>
     </ClCompile>
+    <ClCompile Include="System\Controller.cpp">
+      <Filter>Source Files\System</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Core\Core.h">
@@ -280,6 +283,9 @@
     </ClInclude>
     <ClInclude Include="Types\SpriteSlot.h">
       <Filter>Header Files\Types</Filter>
+    </ClInclude>
+    <ClInclude Include="System\Controller.h">
+      <Filter>Header Files\System</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

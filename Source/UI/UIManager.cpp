@@ -66,9 +66,7 @@ void UIManager::Init(SDL_Window* InWindow, SDL_Renderer* InRenderer)
 {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    ImGuiIO& io = ImGui::GetIO(); (void)io;
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+    ImGuiIO& io = ImGui::GetIO();
 
     ImGui::StyleColorsDark();
 
@@ -154,6 +152,11 @@ void UIManager::Present(SDL_Renderer* InRenderer)
     ImGui::Render();
     ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), InRenderer);
     SDL_RenderPresent(InRenderer);
+}
+
+bool UIManager::WantsTextInput() const
+{
+    return ImGui::GetIO().WantTextInput;
 }
 
 void UIManager::RequestErrorDialog(std::string InMessageTitle, std::string InMessageText)

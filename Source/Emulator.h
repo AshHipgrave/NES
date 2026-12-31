@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <string>
+#include <array>
 
 class Bus;
 class Screen;
@@ -9,11 +10,13 @@ class UIManager;
 
 struct SDL_Window;
 struct SDL_Renderer;
+typedef struct _SDL_GameController SDL_GameController;
 
 struct SDLDeleter
 {
     void operator()(SDL_Window* InWindow) const;
     void operator()(SDL_Renderer* InRenderer) const;
+    void operator()(SDL_GameController* InController) const;
 };
 
 class Emulator
@@ -30,7 +33,11 @@ private:
     bool InitSDL();
 
     void HandleEvents();
+    void HandleGameInput();
     void HandleCpuFault();
+
+    void OnControllerConnected(const int InDeviceId);
+    void OnControllerDisconnected(const int InDeviceId);
 
     void Clear();
     void Draw();
@@ -47,4 +54,6 @@ private:
 
     std::unique_ptr<SDL_Window, SDLDeleter> m_pWindow;
     std::unique_ptr<SDL_Renderer, SDLDeleter> m_pRenderer;
+
+    std::array<std::unique_ptr<SDL_GameController, SDLDeleter>, 2> m_pControllers;
 };

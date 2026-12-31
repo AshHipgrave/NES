@@ -117,11 +117,10 @@ void Bus::WriteData(const uint8_t InData, const uint16_t InAddress)
 
         m_pCpu->RequestDMAStall();
     }
-    else if (InAddress >= 0x4016 && InAddress <= 0x4017)
+    else if (InAddress >= 0x4016)
     {
-        // TODO: Add IO support
-        
-        EMULATOR_LOG_WARN_ONCE(InAddress, "Attempting to write to I/O register {:04X}. This has not been implemented yet!", InAddress);
+        m_Controllers[0].WriteStrobe(InData);
+        m_Controllers[1].WriteStrobe(InData);
     }
     else if (InAddress >= 0x4018 && InAddress <= 0x401F)
     {
@@ -170,7 +169,7 @@ uint8_t Bus::ReadDeviceMemory(const uint16_t InAddress)
     }
     else if (InAddress >= 0x4016 && InAddress <= 0x4017)
     {
-        return m_LastBusData & 0xE0;
+        return (m_LastBusData & 0xE0) | m_Controllers[InAddress - 0x4016].ReadState();
     }
     else if (InAddress >= 0x4018 && InAddress <= 0x401F)
     {
@@ -200,6 +199,10 @@ uint8_t Bus::PeekData(const uint16_t InAddress) const
     {
         return m_pPPU->PeekData(InAddress & 0x007);
     }
+    else if (InAddress == 0x4016 || InAddress == 0x4017)
+    {
+        return (m_LastBusData & 0xE0) | m_Controllers[InAddress - 0x4016].PeekState();
+    }
     else if (InAddress >= 0x6000)
     {
         return m_pCartridge->ReadProgramData(InAddress);
@@ -209,6 +212,11 @@ uint8_t Bus::PeekData(const uint16_t InAddress) const
 
     // TODO: Read APU, IO, mapper etc addressess when implemented
     return 0xFF;
+}
+
+Controller& Bus::GetController(const size_t InPort)
+{
+    return m_Controllers[InPort];
 }
 
 Cpu* Bus::GetCPU() const

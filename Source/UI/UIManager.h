@@ -35,6 +35,8 @@ public:
     void Draw();
     void Present(SDL_Renderer* InRenderer);
 
+    bool WantsTextInput() const;
+
     void RequestErrorDialog(std::string InMessageTitle, std::string InMessageText);
 
 private:

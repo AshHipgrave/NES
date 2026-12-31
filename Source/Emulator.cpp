@@ -6,6 +6,7 @@
 #include "System/Cpu.h"
 #include "Logging/Log.h"
 #include "UI/UIManager.h"
+#include "System/Controller.h"
 #include "Logging/TraceBuffer.h"
 
 #include <SDL.h>
@@ -18,6 +19,11 @@ void SDLDeleter::operator()(SDL_Window* InWindow) const
 void SDLDeleter::operator()(SDL_Renderer* InRenderer) const
 {
     ::SDL_DestroyRenderer(InRenderer);
+}
+
+void SDLDeleter::operator()(SDL_GameController* InController) const
+{
+    ::SDL_GameControllerClose(InController);
 }
 
 Emulator::Emulator()
@@ -33,6 +39,11 @@ Emulator::~Emulator()
 
     m_pRenderer.reset();
     m_pWindow.reset();
+
+    for (auto& controller : m_pControllers)
+    {
+        controller.reset();
+    }
 
     ::SDL_Quit();
 }
@@ -55,6 +66,7 @@ bool Emulator::Run()
     while (m_bIsRunning)
     {
         HandleEvents();
+        HandleGameInput();
 
         const uint64_t timeNow = ::SDL_GetPerformanceCounter();
         const double elapsedTime = static_cast<double>(timeNow - previousTime) / ::SDL_GetPerformanceFrequency();
@@ -207,6 +219,59 @@ void Emulator::HandleEvents()
                 }
                 break;
             }
+            case SDL_CONTROLLERDEVICEADDED:
+            {
+                OnControllerConnected(sdlEvent.cdevice.which);
+                break;
+            }
+            case SDL_CONTROLLERDEVICEREMOVED:
+            {
+                OnControllerDisconnected(sdlEvent.cdevice.which);
+                break;
+            }
+        }
+    }
+}
+
+void Emulator::HandleGameInput()
+{
+    struct InputBinding
+    {
+        EControllerButton Button;
+        SDL_Scancode Key;
+        SDL_GameControllerButton GamepadButton;
+    };
+
+    static constexpr InputBinding k_InputBindings[] =
+    {
+        { EControllerButton::A,      SDL_SCANCODE_X,      SDL_CONTROLLER_BUTTON_A          },
+        { EControllerButton::B,      SDL_SCANCODE_Z,      SDL_CONTROLLER_BUTTON_X          },
+        { EControllerButton::Select, SDL_SCANCODE_RSHIFT, SDL_CONTROLLER_BUTTON_BACK       },
+        { EControllerButton::Start,  SDL_SCANCODE_RETURN, SDL_CONTROLLER_BUTTON_START      },
+        { EControllerButton::Up,     SDL_SCANCODE_UP,     SDL_CONTROLLER_BUTTON_DPAD_UP    },
+        { EControllerButton::Down,   SDL_SCANCODE_DOWN,   SDL_CONTROLLER_BUTTON_DPAD_DOWN  },
+        { EControllerButton::Left,   SDL_SCANCODE_LEFT,   SDL_CONTROLLER_BUTTON_DPAD_LEFT  },
+        { EControllerButton::Right,  SDL_SCANCODE_RIGHT,  SDL_CONTROLLER_BUTTON_DPAD_RIGHT }
+    };
+
+    const Uint8* keyboardState = ::SDL_GetKeyboardState(nullptr);
+
+    const bool bUIHasFocus = m_pUIManager->WantsTextInput();
+
+    for (size_t port = 0; port < m_pControllers.size(); port++)
+    {
+        SDL_GameController* controller = m_pControllers[port].get();
+
+        for (const InputBinding& binding : k_InputBindings)
+        {
+            bool bIsPressed = port == 0 && !bUIHasFocus && keyboardState[binding.Key] != 0;
+
+            if (controller != nullptr)
+            {
+                bIsPressed |= ::SDL_GameControllerGetButton(controller, binding.GamepadButton) != 0;
+            }
+
+            m_pDataBus->GetController(port).SetButtonState(binding.Button, bIsPressed);
         }
     }
 }
@@ -216,6 +281,42 @@ void Emulator::HandleCpuFault()
     if (const std::optional<CpuFault> fault = m_pDataBus->GetCPU()->ConsumeFault())
     {
         m_pUIManager->RequestErrorDialog("Illegal Instruction", std::format("Program attempted to run an unsupported opcode 0x{:02X} at address 0x{:04X}.\nThe CPU has been halted.", fault->OpCode, fault->Address));    
+    }
+}
+
+void Emulator::OnControllerConnected(const int InDeviceId)
+{
+    for (size_t port = 0; port < m_pControllers.size(); port++)
+    {
+        if (m_pControllers[port] != nullptr)
+        {
+            continue;
+        }
+
+        m_pControllers[port].reset(::SDL_GameControllerOpen(InDeviceId));
+
+        if (m_pControllers[port] == nullptr)
+        {
+            EMULATOR_LOG_ERROR("Failed to connect to gamepad {}: {}", InDeviceId, ::SDL_GetError());
+            return;
+        }
+
+        const char* name = ::SDL_GameControllerName(m_pControllers[port].get());
+
+        EMULATOR_LOG_INFO("Controller '{}' assigned to player {}", name ? name : "Unknown", port + 1);
+        return;
+    }
+}
+
+void Emulator::OnControllerDisconnected(const int InDeviceId)
+{
+    for (auto& controller : m_pControllers)
+    {
+        if (controller != nullptr && ::SDL_JoystickInstanceID(::SDL_GameControllerGetJoystick(controller.get())) == InDeviceId)
+        {
+            controller.reset();
+            break;
+        }
     }
 }
 

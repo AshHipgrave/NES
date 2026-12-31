@@ -3,6 +3,9 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <array>
+
+#include "System/Controller.h"
 
 class Cpu;
 class PPU;
@@ -74,6 +77,11 @@ public:
     uint8_t PeekData(const uint16_t InAddress) const;
 
     /**
+     * Returns the controller attached to the specified port (either 0 or 1)
+     */
+    Controller& GetController(const size_t InPort);
+
+    /**
     * [Debug] Returns true if the emulator is in single-step mode (only executes 1 opcode before waiting for the F5 key to be pressed).
     * Designed to allow for debugging the execution of a single instruction to confirm it's executed and set the emulator state as expected.
     */
@@ -109,6 +117,8 @@ private:
     std::unique_ptr<PPU> m_pPPU;
     std::unique_ptr<Memory> m_pMemory;
     std::unique_ptr<Cartridge> m_pCartridge;
+
+    std::array<Controller, 2> m_Controllers;
 
     bool m_bCanSingleStep = false;
     bool m_bIsFrameComplete = false;
