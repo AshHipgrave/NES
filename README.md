@@ -2,7 +2,7 @@
 
 An emualtor for the Nintendo Entertainment System (NES).
 
-> **Work in progress.** Graphics are implemented, but controller input and sound are not.
+> **Work in progress.** See the roadmap section for what is working and what isn't
 
 ![Screenshot](Screenshots/Mario.png)
 
@@ -13,7 +13,7 @@ An emualtor for the Nintendo Entertainment System (NES).
 | CPU | All official opcodes and some unofficial ones used by games (nestest passes) |
 | PPU | Backgrounds, sprites, scrolling, sprite 0 hit, greyscale and colour emphasis |
 | Cartridges | iNES ROMs using mapper 0 (NROM) |
-| Controllers | Not implemented |
+| Controllers | Partially |
 | Sound (APU) | Not implemented |
 | Other mappers | Not implemented |
 | NES 2.0 ROMs | Not implemented |
@@ -43,8 +43,6 @@ The compiled program is written to `Build\x64\<Configuration>\NES.exe`.
 1. Open `NES.exe` compiled in the steps above.
 2. Navigate to **File > Load ROM** and select a `.nes` file.
 
-**Debug defaults to single-step mode**, this can be disabled by navigating to **Debug > Enable Single-Step Mode**.
-
 ### Debug Controls
 
 | Key | Action |
@@ -64,13 +62,6 @@ An ImGui menu is provided with several debug tools:
 The emulator will write diagnostic messages to `Emulator.log`. The log level can be changed by navigating to **Log > Log Level**.
 
 ![Screenshot](Screenshots/Debuggers.png)
-
-## Running nestest
-
-1. Set `EMULATOR_RUN_NES_TEST_ROM` to `1` in `Source/Core/Core.h`
-2. Load `ROMs/nestest/nestest.nes`
-3. Wait for the **Illegal Instruction** message.
-4. Press `F6`, then compare `Trace.log` with the reference log.
 
 ## Project structure
 
